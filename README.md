@@ -1,0 +1,87 @@
+# egm-openspec (protótipo)
+
+Plugin do Claude Code que junta o [OpenSpec](https://github.com/Fission-AI/OpenSpec) e os revisores
+Goldfish do [EGM](https://github.com/google/elephant-goldfish-model):
+
+- **O OpenSpec é a única fonte da verdade.** Só a change (`proposal`, `design`, `specs`, `tasks`)
+  vai para o repositório.
+- **O EGM só revisa.** Hipóteses, achados e logs ficam numa pasta descartável (`.egm/` por padrão,
+  fora do git).
+- **O idioma é configurado por projeto** (`en-US`, `pt-BR`...). Os artefatos e as mensagens seguem
+  o idioma; as palavras-chave do OpenSpec continuam em inglês.
+
+## Fluxo
+
+```
+pedido ──► triage ──┬─ direct ───────────► faz direto
+                    ├─ openspec ─────────► /opsx:propose → /opsx:apply
+                    ├─ openspec-review ──► /opsx:propose → review-spec → review-tasks → /opsx:apply
+                    └─ full ─────────────► explore → /opsx:propose → review-spec → review-tasks → /opsx:apply
+```
+
+| Comando | O que faz |
+|---|---|
+| `/egm-openspec:init` | Cria `.egm-openspec.yaml`, define o idioma, o glossário e o `.gitignore` |
+| `/egm-openspec:triage <pedido>` | Recomenda o caminho. Também dispara sozinho quando você descreve uma feature |
+| `/egm-openspec:explore <ideia>` | Explora com o código à mão e depois manda a hipótese para os Goldfish (modo BRAINSTORM) |
+| `/egm-openspec:review-spec [change] [quick\|full]` | Revisa o `design.md` (zoom out, comprehension, design critic) |
+| `/egm-openspec:review-tasks [change]` | Revisa o `tasks.md` (prontidão para implementar) |
+
+## Pré-requisitos (em cada máquina)
+
+- Claude Code **2.1.271 ou mais novo** (o EGM depende do `omitClaudeMd`).
+- Plugin EGM instalado:
+  ```bash
+  claude plugin marketplace add google/elephant-goldfish-model
+  claude plugin install egm@egm
+  ```
+- OpenSpec CLI instalado e o projeto já com `openspec/` (`openspec init`, feito por você).
+
+## Como usar o protótipo (sem marketplace)
+
+```bash
+git clone <este-repo> ~/egm-openspec
+cd <projeto>
+claude --plugin-dir ~/egm-openspec
+```
+
+No primeiro uso em cada projeto: `/egm-openspec:init`.
+
+Para atualizar: `git pull` em `~/egm-openspec` e reabra o `claude`.
+
+### Via SSH
+
+- Rode dentro de `tmux` ou `screen`: as revisões demoram e a sessão não pode cair junto com a
+  conexão.
+- Em modo não interativo (`claude -p`), as skills só recomendam e geram arquivos de resolução;
+  não aplicam correções. Os Goldfish precisam de regras de leitura para os arquivos do EGM, por
+  exemplo:
+  ```text
+  Read(//home/<usuario>/.claude/plugins/cache/egm/egm/*/agents/**)
+  Read(//home/<usuario>/.claude/plugins/cache/egm/egm/*/docs/**)
+  Read(//home/<usuario>/.claude/plugins/cache/egm/egm/*/resources/**)
+  Read(//home/<usuario>/.claude/plugins/cache/egm/egm/*/skills/**)
+  ```
+
+## Decisões de desenho
+
+- **Usa os agentes do EGM, não as skills.** As skills do EGM não podem ser chamadas por outra skill
+  (`disable-model-invocation`), e ler o `SKILL.md` delas do cache prende o plugin a uma versão.
+  Os agentes (`egm:egm-zoom-out` etc.) com o parâmetro `Mode` são a interface mais estável.
+- **Não usa `egm-style` nem `egm-structural`.** Eles avaliam o texto em inglês e o modelo de
+  documento do EGM, que conflitam com o idioma do projeto e com o formato do OpenSpec. Dá para
+  ligá-los em `lenses` no config.
+- **`review-spec` tem modo `quick` (padrão) e `full`.** O EGM manda rodar as etapas em sequência,
+  com correção entre elas. O `quick` roda tudo em paralelo e corrige uma vez só: é mais barato,
+  com o risco de achados redundantes.
+- **A triagem recomenda, mas não executa.** Ela olha o código antes de decidir e, na dúvida,
+  recomenda o caminho mais pesado.
+- **Regras de escrita inspiradas no ASD-STE100, sem conformidade.** Um subconjunto de regras e um
+  glossário por projeto; há arquivos para `en-US` e `pt-BR`. Para outros idiomas, vale só o
+  glossário.
+
+## O que ainda não foi testado
+
+- Disparo automático da skill `triage` (calibrar a `description` com uso real).
+- `review-tasks` em changes grandes (custo e qualidade dos achados).
+- Execução não interativa via SSH.

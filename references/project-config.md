@@ -1,0 +1,58 @@
+# Loading the project configuration
+
+Every skill in this plugin starts by loading the project configuration. Follow these steps exactly.
+
+## 1. Find the config file
+
+Read `.egm-openspec.yaml` at the project root (the current working directory).
+
+- If it does not exist, tell the user to run `/egm-openspec:init` first and stop. Exception: the
+  `triage` skill may continue with the defaults below, and must say that it used defaults.
+- Defaults (same as `${CLAUDE_PLUGIN_ROOT}/references/config.template.yaml`):
+  `language: en-US`, `artifactDir: .egm`, `glossary: openspec/glossary.md`, `writingRules: auto`,
+  `contextFiles: [CLAUDE.md]`, lenses as in the template, `triage.log: true`, `triage.extraCriteria: []`.
+
+## 2. Resolve the language
+
+`language` is the only source of truth for the output language. Do not guess it from other files.
+
+Apply it as follows:
+
+| Output | Language |
+|---|---|
+| Messages to the user in chat | `language` |
+| Text written into OpenSpec artifacts (proposal, design, specs, tasks) and the glossary | `language` |
+| OpenSpec format keywords (`SHALL`, `MUST`, `WHEN`, `THEN`, `## ADDED Requirements`, etc.) | always English, as the OpenSpec format requires |
+| Prompts sent to EGM Goldfish subagents | English (the personas are written in English) |
+| Goldfish findings saved under `artifactDir` | whatever the Goldfish returns; these files are disposable |
+
+The EGM personas tell reviewers to write in plain English. That rule applies to their reports only.
+When you, the main agent, turn a finding into an edit, write the edit in `language`.
+
+If `openspec/config.yaml` has `rules` that name a language different from `language`, stop and show
+the conflict to the user. Do not pick one silently.
+
+## 3. Resolve the writing rules
+
+- `writingRules: auto` -> use `${CLAUDE_PLUGIN_ROOT}/references/writing-rules.<language>.md` if it
+  exists. Otherwise use only the glossary rule.
+- `writingRules: none` -> use only the glossary rule.
+- Any other value -> treat it as a path relative to the project root.
+
+Glossary rule (always on when the glossary file exists): use each domain term only with the meaning
+in the glossary. If an artifact needs a term that is not in the glossary, list it to the user as a
+candidate entry. Do not add it to the glossary without the user's yes.
+
+## 4. Resolve the artifact directory
+
+`artifactDir` holds disposable files. Create it if needed. Never put OpenSpec artifacts there.
+If `artifactDir` is not in `.gitignore`, warn the user once per session; do not edit `.gitignore`
+outside `/egm-openspec:init`.
+
+## 5. Check prerequisites (only for skills that need them)
+
+- OpenSpec: run `openspec list --json`. A non-null `root` means the project uses OpenSpec. A null
+  root means it does not: stop and tell the user. Never run `openspec init` yourself.
+- EGM: the Goldfish subagent types are `egm:<name>`, for example `egm:egm-zoom-out`. If spawning one
+  fails because the type does not exist, stop and tell the user to install the EGM plugin
+  (`claude plugin marketplace add google/elephant-goldfish-model` and `claude plugin install egm@egm`).

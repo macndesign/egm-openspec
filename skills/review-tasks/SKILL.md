@@ -1,0 +1,42 @@
+---
+name: review-tasks
+description: Review an OpenSpec change's tasks for implementation readiness with EGM Goldfish reviewers (implementation readiness, codebase details), then resolve the findings in the project language.
+disable-model-invocation: true
+argument-hint: "[change-name]"
+---
+
+# Review tasks
+
+Reviews whether someone (a person or an agent) can implement the change from `tasks.md` without
+guessing.
+
+## Setup
+
+1. Load the project configuration (`${CLAUDE_PLUGIN_ROOT}/references/project-config.md`,
+   steps 1–5).
+2. Pick the change as in `review-spec` (argument, or the only active change, or ask).
+3. Run `openspec validate <change>`. If it fails, stop.
+4. Build the inputs (absolute paths):
+   - Target: `openspec/changes/<change>/tasks.md`. The whole file is the implementation plan. Tell
+     the reviewers so: OpenSpec task files have no "Implementation Plan" heading.
+   - Change context: `design.md`, `proposal.md`, every `specs/**/spec.md` of the change.
+   - Project context: `contextFiles`, the glossary, and, when the change touches a feature area
+     that has a similar existing feature, the folder of that feature as a reference for patterns.
+     Ask the user which folder if it is not clear. One folder at most.
+
+## Round
+
+Dispatch the reviewers in `lenses.reviewTasks` in parallel, as described in
+`${CLAUDE_PLUGIN_ROOT}/references/goldfish-dispatch.md` (`Mode: REVIEW`, standard
+implementation-readiness). Add this to the Notes of the prompt:
+
+```
+- Check each task against the code: do the files, types, endpoints and patterns it names exist?
+- Flag tasks that are too large for one commit, tasks with hidden order dependencies, and spec
+  scenarios that no task covers.
+```
+
+## Resolve and close
+
+Follow `${CLAUDE_PLUGIN_ROOT}/references/resolve.md`. Then run `openspec validate <change>` and
+offer the next step: the project's apply command (for example `/opsx:apply <change>`).

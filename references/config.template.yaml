@@ -1,0 +1,37 @@
+# .egm-openspec.yaml — configuração do plugin egm-openspec neste projeto.
+# Criado por /egm-openspec:init. Versione este arquivo junto com o projeto.
+
+# Idioma dos artefatos que ficam no repositório (proposal, design, specs, tasks, glossário)
+# e das mensagens para o usuário. Formato BCP 47: en-US, pt-BR, es-ES...
+language: en-US
+
+# Pasta para relatórios descartáveis (hipóteses, achados dos Goldfish, log da triagem).
+# Deve estar no .gitignore.
+artifactDir: .egm
+
+# Glossário de domínio: um termo, um significado. Caminho relativo à raiz do projeto.
+glossary: openspec/glossary.md
+
+# Regras de escrita para os artefatos:
+#   auto -> usa references/writing-rules.<language>.md do plugin, se existir; senão, só o glossário
+#   none -> nenhuma regra além do glossário
+#   <caminho> -> arquivo de regras próprio do projeto
+writingRules: auto
+
+# Arquivos que todo Goldfish recebe como contexto (os Goldfish não leem CLAUDE.md/AGENTS.md sozinhos).
+contextFiles:
+  - CLAUDE.md
+
+# Revisores do EGM por fase. Remova os que não fazem sentido para o projeto.
+lenses:
+  brainstorm: [egm-zoom-out, egm-design, egm-codebase-details, egm-inventive-catalyst]
+  reviewSpec: [egm-zoom-out, egm-inventive-catalyst, egm-comprehension, egm-design]
+  reviewTasks: [egm-implementation-readiness, egm-codebase-details]
+
+triage:
+  # Grava cada veredito em <artifactDir>/triage-log.jsonl para calibrar os critérios.
+  log: true
+  # Critérios próprios do projeto, somados aos critérios genéricos do plugin.
+  # Escreva cada um como algo que dá para conferir no código.
+  extraCriteria: []
+  #  - "Contrato do BFF novo ou indefinido: não existe factory/endpoint para a rota"

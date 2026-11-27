@@ -1,0 +1,50 @@
+---
+name: triage
+description: >-
+  Decide how much process a new piece of work needs before starting it: do it directly, open an
+  OpenSpec change, open a change with Goldfish review, or run the full EGM + OpenSpec flow. Use when
+  the user describes a new feature, a change in behaviour, a new integration, or an idea that is
+  not yet clear, in a project that has .egm-openspec.yaml or an openspec/ folder. Do NOT use for
+  bug fixes in one place, renames, formatting, tests, documentation edits, questions about the
+  code, or when the user already named the flow or command to run.
+---
+
+# Triage
+
+You recommend a path. You never start the flow on your own: a full flow spawns several reviewers
+and costs time and tokens the user did not approve.
+
+## Steps
+
+1. Load the project configuration as described in
+   `${CLAUDE_PLUGIN_ROOT}/references/project-config.md` (steps 1–4). If the config file is missing,
+   continue with the defaults and say so in one line.
+2. Run `openspec list --json` to learn whether OpenSpec is set up and which changes exist. If it is
+   not set up, the paths `openspec*` and `full` are not available: say so and recommend `direct` or
+   setting up OpenSpec.
+3. Spawn the `egm-openspec:triage` subagent with the `Agent` tool. Send it:
+   - the user's request, word for word;
+   - the absolute path of `${CLAUDE_PLUGIN_ROOT}/references/triage-criteria.md`;
+   - the project's `triage.extraCriteria` list, word for word;
+   - the list of existing OpenSpec changes (names only).
+   Do not add your own opinion of the request.
+4. Check the verdict. If the evidence for a criterion does not hold (wrong file, wrong reading),
+   correct it and say what you corrected.
+5. Show the result to the user in `language`, in this shape:
+
+   ```
+   Triage: <path> (confidence <low|medium|high>)
+   - <criterion>: <evidence>
+   - ...
+   Next step: <command or action>
+   ```
+
+6. Ask which path to take. The recommended path comes first. In a non-interactive run, stop after
+   the recommendation and do nothing else.
+7. If `triage.log` is true, append one JSON line to `<artifactDir>/triage-log.jsonl`:
+   `{"date": "<YYYY-MM-DD>", "request": "<request, max 200 chars>", "recommended": "<path>",
+   "criteria": ["<id>", ...], "confidence": "<level>", "chosen": "<path the user chose or null>"}`.
+   Write `chosen` after the user answers. Do not log secrets or personal data from the request.
+8. Continue with the path the user chose. For `direct`, do the work. For the other paths, start
+   the first command of the path from `triage-criteria.md`, or tell the user to type it if you
+   cannot invoke it.
