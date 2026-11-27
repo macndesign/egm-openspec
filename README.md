@@ -7,8 +7,9 @@ Goldfish do [EGM](https://github.com/google/elephant-goldfish-model):
   vai para o repositório.
 - **O EGM só revisa.** Hipóteses, achados e logs ficam numa pasta descartável (`.egm/` por padrão,
   fora do git).
-- **O idioma é configurado por projeto** (`en-US`, `pt-BR`...). Os artefatos e as mensagens seguem
-  o idioma; as palavras-chave do OpenSpec continuam em inglês.
+- **O idioma é configurado por projeto** (`en-US`, `pt-BR`...). Os artefatos seguem `language`; as
+  mensagens no chat seguem `chatLanguage` (ou `language`, se vazio). As palavras-chave do OpenSpec
+  continuam em inglês.
 
 ## Fluxo
 

@@ -18,7 +18,7 @@ Goldfish lack, so you judge each finding. You do not accept findings by default.
 ## 2. Show the list to the user
 
 Write the merged list to `<artifactDir>/<change>/<round>-resolution.md`, then show a short numbered
-summary in chat in `language`:
+summary in chat in the chat language:
 
 ```
 <n>. [<Severity>] <one-line problem> — <FIX | ASK | REJECT> — <file:section>

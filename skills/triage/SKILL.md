@@ -30,7 +30,7 @@ and costs time and tokens the user did not approve.
    Do not add your own opinion of the request.
 4. Check the verdict. If the evidence for a criterion does not hold (wrong file, wrong reading),
    correct it and say what you corrected.
-5. Show the result to the user in `language`, in this shape:
+5. Show the result to the user in the chat language, in this shape:
 
    ```
    Triage: <path> (confidence <low|medium|high>)

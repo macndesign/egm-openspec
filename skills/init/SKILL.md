@@ -1,6 +1,6 @@
 ---
 name: init
-description: Set up the egm-openspec plugin in the current project (config file, language, glossary, ignore rule).
+description: Set up the egm-openspec plugin in the current project (config file, languages, glossary, ignore rule).
 disable-model-invocation: true
 ---
 
@@ -20,7 +20,10 @@ Set up this project for the egm-openspec flow. Ask before every write. Never run
    or update fields. Do not overwrite it without a yes.
 3. **Language.** Read `openspec/config.yaml`. If its `context` or `rules` name a language, propose
    that one. Otherwise propose `en-US`. Ask the user to confirm or give another BCP 47 tag (for
-   example `pt-BR`, `es-ES`). Do not decide alone.
+   example `pt-BR`, `es-ES`). Do not decide alone. Then ask whether chat messages use the same
+   language. If the project instructions show that the team talks in another language (for
+   example instructions written in Portuguese, artifacts in English), propose that one as
+   `chatLanguage`. Leave `chatLanguage` empty when it is the same as `language`.
 4. **Context files.** Look for `CLAUDE.md`, `AGENTS.md`, and project guides at the root. Propose the
    ones that describe architecture and conventions as `contextFiles`. Keep the list short (3 files
    or fewer): every Goldfish reads all of them.
@@ -41,7 +44,8 @@ Set up this project for the egm-openspec flow. Ask before every write. Never run
    each proposal, show the evidence (file or pattern). Write only the entries the user confirms;
    an empty list is a valid answer.
 8. **Write the config.** Copy `${CLAUDE_PLUGIN_ROOT}/references/config.template.yaml` to
-   `.egm-openspec.yaml` with the confirmed values.
+   `.egm-openspec.yaml` with the confirmed values. Translate the template comments to the chat
+   language; keep the keys and values as they are.
 9. **Ignore rule.** If `artifactDir` is not in `.gitignore`, offer to add it.
 10. **Report.** List the files created or changed. Do not commit. Suggest the next step: describe a
    piece of work and let the `triage` skill classify it, or run `/egm-openspec:triage <request>`.

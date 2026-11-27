@@ -10,7 +10,7 @@ Two phases, in this order. Do not mix them: phase 1 is open and curious; phase 2
 and runs without your context.
 
 Load the project configuration first (`${CLAUDE_PLUGIN_ROOT}/references/project-config.md`,
-steps 1–5). Talk to the user in `language`.
+steps 1–5). Talk to the user in the chat language.
 
 ## Phase 1 — Explore (you, with full context)
 
@@ -29,7 +29,7 @@ steps 1–5). Talk to the user in `language`.
 
 ## Readiness gate
 
-4. When the items above are clear, write `<artifactDir>/<slug>/hypothesis.md` in `language`,
+4. When the items above are clear, write `<artifactDir>/<slug>/hypothesis.md` in the chat language,
    one page at most, with these sections: Problem, Expected result, Scope, Out of scope,
    Constraints, Decisions, Rejected alternatives, Open questions. `<slug>` is a short kebab-case name.
 5. Show the path and ask one question: review the hypothesis with Goldfish now, or keep exploring.
@@ -41,7 +41,7 @@ steps 1–5). Talk to the user in `language`.
    `${CLAUDE_PLUGIN_ROOT}/references/goldfish-dispatch.md`, with `Mode: BRAINSTORM`,
    `Target: <hypothesis.md>`, the `contextFiles`, and `Standard: none`.
 7. Save each raw output to `<artifactDir>/<slug>/brainstorm-<reviewer>.md`.
-8. Merge the findings. Write `<artifactDir>/<slug>/brainstorm-summary.md` in `language` with:
+8. Merge the findings. Write `<artifactDir>/<slug>/brainstorm-summary.md` in the chat language with:
    - findings that change scope or a decision (first);
    - risks to carry into `design.md`;
    - reuse opportunities found in the code;

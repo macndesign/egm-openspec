@@ -9,22 +9,27 @@ Read `.egm-openspec.yaml` at the project root (the current working directory).
 - If it does not exist, tell the user to run `/egm-openspec:init` first and stop. Exception: the
   `triage` skill may continue with the defaults below, and must say that it used defaults.
 - Defaults (same as `${CLAUDE_PLUGIN_ROOT}/references/config.template.yaml`):
-  `language: en-US`, `artifactDir: .egm`, `glossary: openspec/glossary.md`, `writingRules: auto`,
+  `language: en-US`, `chatLanguage` empty, `artifactDir: .egm`, `glossary: openspec/glossary.md`, `writingRules: auto`,
   `contextFiles: [CLAUDE.md]`, lenses as in the template, `triage.log: true`, `triage.extraCriteria: []`.
 
 ## 2. Resolve the language
 
-`language` is the only source of truth for the output language. Do not guess it from other files.
+`language` and `chatLanguage` are the only sources of truth for the output language. Do not guess
+either from other files.
 
-Apply it as follows:
+- **Artifact language** = `language`.
+- **Chat language** = `chatLanguage` if it is set and not empty; otherwise `language`.
+
+Apply them as follows:
 
 | Output | Language |
 |---|---|
-| Messages to the user in chat | `language` |
-| Text written into OpenSpec artifacts (proposal, design, specs, tasks) and the glossary | `language` |
+| Messages to the user in chat | chat language |
+| Text written into OpenSpec artifacts (proposal, design, specs, tasks) and the glossary | artifact language (`language`) |
 | OpenSpec format keywords (`SHALL`, `MUST`, `WHEN`, `THEN`, `## ADDED Requirements`, etc.) | always English, as the OpenSpec format requires |
 | Prompts sent to EGM Goldfish subagents | English (the personas are written in English) |
 | Goldfish findings saved under `artifactDir` | whatever the Goldfish returns; these files are disposable |
+| Working notes the user reads under `artifactDir` (hypothesis, brainstorm summary, resolution list) | chat language |
 
 The EGM personas tell reviewers to write in plain English. That rule applies to their reports only.
 When you, the main agent, turn a finding into an edit, write the edit in `language`.
