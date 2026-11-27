@@ -28,3 +28,18 @@ Aplique estas regras aos artefatos do OpenSpec. O rigor depende do arquivo:
   "Testar". Use a mesma forma verbal em todo o arquivo.
 - **R6. Mantenha as palavras-chave do OpenSpec.** `SHALL`, `MUST`, `WHEN`, `THEN` ficam em inglês,
   como o formato exige.
+
+## Regras para o openspec/config.yaml
+
+Trecho que o `/egm-openspec:init` oferece para mesclar no `openspec/config.yaml`, para que os
+comandos do OpenSpec sigam as mesmas regras ao escrever os artefatos:
+
+```yaml
+rules:
+  specs:
+    - Usar os termos de domínio só como o glossário (openspec/glossary.md) define; um termo, um significado
+    - Uma ideia por frase; voz ativa com sujeito explícito (sistema, API, usuário)
+    - "Não usar palavras vagas: adequado, quando necessário, etc., e/ou, alguns, rápido"
+  tasks:
+    - Uma instrução por item, começando por verbo no imperativo
+```

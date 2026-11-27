@@ -26,14 +26,22 @@ Set up this project for the egm-openspec flow. Ask before every write. Never run
    or fewer): every Goldfish reads all of them.
 5. **Glossary.** If the glossary path does not exist, offer to create it from
    `${CLAUDE_PLUGIN_ROOT}/references/glossary.template.md`, with the headings translated to the
-   project language. Offer to fill in 5–10 candidate terms found in the code and OpenSpec files,
-   each marked `<!-- confirm -->` for the user to check.
+   project language. Offer to fill in 5–10 candidate terms found in the code, the UI texts and the
+   OpenSpec files, each with Status `to confirm` (translated). Point out pairs of terms that people
+   are likely to mix up (for example two words for the same concept in the UI texts).
 6. **Writing rules.** Say whether `${CLAUDE_PLUGIN_ROOT}/references/writing-rules.<language>.md`
    exists. If it does not, say that only the glossary rule applies with `writingRules: auto`.
-   Offer to show the rules that could go into `openspec/config.yaml` (`rules.specs`,
-   `rules.tasks`) so OpenSpec also follows them. Edit `openspec/config.yaml` only with a yes.
-7. **Write the config.** Copy `${CLAUDE_PLUGIN_ROOT}/references/config.template.yaml` to
+   If it exists, show its section "Rules for openspec/config.yaml" as a YAML snippet and ask
+   whether to add it to `openspec/config.yaml`, merged with the rules already there (keep existing
+   rules, do not add duplicates). Edit `openspec/config.yaml` only with a yes.
+7. **Project triage criteria.** Look for signals of project-specific complexity and propose 1–3
+   entries for `triage.extraCriteria`, each one checkable in the code. Sources: the project
+   instructions (external API layer, feature flag conventions, multi-tenant or multi-brand
+   switches), the folder structure, and existing OpenSpec changes (what made them complex). For
+   each proposal, show the evidence (file or pattern). Write only the entries the user confirms;
+   an empty list is a valid answer.
+8. **Write the config.** Copy `${CLAUDE_PLUGIN_ROOT}/references/config.template.yaml` to
    `.egm-openspec.yaml` with the confirmed values.
-8. **Ignore rule.** If `artifactDir` is not in `.gitignore`, offer to add it.
-9. **Report.** List the files created or changed. Do not commit. Suggest the next step: describe a
+9. **Ignore rule.** If `artifactDir` is not in `.gitignore`, offer to add it.
+10. **Report.** List the files created or changed. Do not commit. Suggest the next step: describe a
    piece of work and let the `triage` skill classify it, or run `/egm-openspec:triage <request>`.

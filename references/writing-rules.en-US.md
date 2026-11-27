@@ -24,3 +24,18 @@ Apply these rules to OpenSpec artifacts. Strength depends on the file:
   "some", "fast", "user-friendly". Name the value or the condition.
 - **R5. Imperative in tasks.** Start each task with a verb: "Add", "Create", "Remove", "Test".
 - **R6. Keep OpenSpec keywords.** `SHALL`, `MUST`, `WHEN`, `THEN` stay as the format defines them.
+
+## Rules for openspec/config.yaml
+
+Snippet that `/egm-openspec:init` offers to merge into `openspec/config.yaml`, so the OpenSpec
+commands follow the same rules when they write artifacts:
+
+```yaml
+rules:
+  specs:
+    - Use domain terms only as defined in the glossary (openspec/glossary.md); one term, one meaning
+    - One idea per sentence; active voice with an explicit actor (system, API, user)
+    - "Do not use vague words: appropriate, as needed, etc., and/or, some, fast"
+  tasks:
+    - One instruction per item, starting with an imperative verb
+```
