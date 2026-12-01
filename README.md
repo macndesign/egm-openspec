@@ -38,17 +38,36 @@ pedido ──► triage ──┬─ direct ───────────►
   ```
 - OpenSpec CLI instalado e o projeto já com `openspec/` (`openspec init`, feito por você).
 
-## Como usar o protótipo (sem marketplace)
+## Instalação
+
+### Permanente (marketplace local)
+
+O repositório é também um marketplace (`.claude-plugin/marketplace.json`), com ele mesmo como fonte:
 
 ```bash
 git clone <este-repo> ~/egm-openspec
+claude plugin marketplace add ~/egm-openspec
+claude plugin install egm-openspec@egm-openspec
+```
+
+O plugin fica em `~/.claude/settings.json` (escopo `user`) e carrega em toda sessão. Para valer só
+num projeto, rode o `marketplace add` de dentro dele com `--scope project`. Confira com
+`claude plugin list`: o plugin aparece com `Read from: <pasta do clone>`.
+
+Para atualizar: `git pull` em `~/egm-openspec` e reabra o `claude`. Se `claude plugin list`
+mostrar uma pasta de cache em vez do clone, rode antes
+`claude plugin marketplace update egm-openspec`.
+
+### Só numa sessão (`--plugin-dir`)
+
+Útil para testar uma mudança no plugin sem mexer na instalação:
+
+```bash
 cd <projeto>
 claude --plugin-dir ~/egm-openspec
 ```
 
 No primeiro uso em cada projeto: `/egm-openspec:init`.
-
-Para atualizar: `git pull` em `~/egm-openspec` e reabra o `claude`.
 
 ### Via SSH
 
