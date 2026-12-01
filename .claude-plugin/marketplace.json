@@ -1,0 +1,13 @@
+{
+  "name": "egm-openspec",
+  "owner": {
+    "name": "Mario Araujo Chaves Neto"
+  },
+  "plugins": [
+    {
+      "name": "egm-openspec",
+      "source": "./",
+      "description": "Triagem, exploração com Goldfish e revisão de changes do OpenSpec usando os revisores do EGM."
+    }
+  ]
+}
