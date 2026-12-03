@@ -1,0 +1,45 @@
+# .egm-openspec.yaml: configuração do plugin egm-openspec para este projeto.
+# Criado pelo /egm-openspec:init. Faça commit deste arquivo com o projeto.
+
+# Idioma dos artefatos guardados no repositório (proposal, design, specs, tasks, glossário).
+# Tag BCP 47: en-US, pt-BR, es-ES...
+language: pt-BR
+
+# Idioma das mensagens ao usuário no chat. Deixe vazio para usar `language`.
+# Preencha quando o time escreve os artefatos num idioma e conversa em outro.
+chatLanguage:
+
+# Pasta dos relatórios descartáveis (hipóteses, achados dos Goldfish, log da triagem).
+# Ela precisa estar no .gitignore.
+artifactDir: .egm
+
+# Glossário do domínio: um termo, um significado. Caminho relativo à raiz do projeto.
+glossary: openspec/glossary.md
+
+# Regras de escrita dos artefatos:
+#   auto -> usa o references/writing-rules.<language>.md do plugin, se existir; senão, só o glossário
+#   none -> nenhuma regra além do glossário
+#   <caminho> -> o arquivo de regras do próprio projeto
+writingRules: auto
+
+# Arquivos que todo Goldfish recebe como contexto (os Goldfish não leem CLAUDE.md/AGENTS.md sozinhos).
+contextFiles:
+  - README.md
+
+# Revisores do EGM por fase. Remova os que não servem para o projeto.
+# Opcionais, desligados por padrão: egm-style e egm-structural no reviewSpec, egm-structural no
+# brainstorm (lá ele avalia dívida técnica). Funcionam em qualquer idioma; veja references/goldfish-dispatch.md.
+lenses:
+  brainstorm: [egm-zoom-out, egm-design, egm-codebase-details, egm-inventive-catalyst]
+  reviewSpec: [egm-zoom-out, egm-inventive-catalyst, egm-comprehension, egm-design]
+  reviewTasks: [egm-implementation-readiness, egm-codebase-details]
+
+triage:
+  # Grava cada veredito em <artifactDir>/triage-log.jsonl, para calibrar os critérios.
+  log: true
+  # Critérios do projeto, somados aos critérios genéricos do plugin.
+  # Escreva cada um como algo que dá para verificar no código.
+  extraCriteria:
+    - "Contrato com o EGM: muda nomes de agentes, Mode, Standard ou o prompt em references/goldfish-dispatch.md"
+    - "Schema do config: cria, renomeia ou remove uma chave em references/config.template.yaml"
+    - "Referência compartilhada: muda references/project-config.md, references/resolve.md ou references/goldfish-dispatch.md, que várias skills leem"
