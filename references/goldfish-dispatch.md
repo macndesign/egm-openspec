@@ -27,8 +27,8 @@ Target: <absolute path of the file to review>
 Context files (read them to learn the project baseline; do not review them):
 - <absolute path>
 - ...
-Standard: <path of the EGM standard, relative to your own plugin root; or the absolute path of a
-          project file; or "none">
+Standard: <absolute path of the EGM standard (see "Resolving the EGM plugin root"); or the
+          absolute path of a project file; or "none">
 Scope: <"whole file" or a description>
 Notes:
 - The project writes its artifacts in <language>. Review the content; do not report the language
@@ -41,8 +41,24 @@ required standard, say so and stop.
 
 ## Standards
 
-Paths under `resources/` are relative to the EGM plugin root; the reviewer resolves them. Pass the
-other paths as absolute paths.
+Paths under `resources/` in the table are relative to the EGM plugin root. Pass the reviewer the
+absolute path, resolved as described below. Pass the other paths as absolute paths too.
+
+### Resolving the EGM plugin root
+
+`${CLAUDE_PLUGIN_ROOT}` is the root of this plugin, not of EGM. Resolve the EGM root once per run,
+before the first round:
+
+1. Run `claude plugin list --json` and take the `installPath` of the enabled entry whose `id` starts
+   with `egm@`. If more than one is enabled, take the one with `scope` `local`, then `project`, then
+   `user`.
+2. Join each standard to it (`<installPath>/resources/document_standards/zoom-out-standard.md`) and
+   check that the file exists.
+3. If the command fails, no enabled `egm@` entry exists, or the file is missing, pass the table
+   value as it is (`resources/document_standards/...`) and write
+   `Standard (relative to your own plugin root):` instead of `Standard:`. The reviewer resolves it.
+
+Use the resolved root only to locate the standards. Never read EGM skill files from it.
 
 | Reviewer | Standard |
 |---|---|
