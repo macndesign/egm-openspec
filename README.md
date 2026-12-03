@@ -110,8 +110,34 @@ No primeiro uso em cada projeto: `/egm-openspec:init`.
   glossário por projeto; há arquivos para `en-US` e `pt-BR`. Para outros idiomas, vale só o
   glossário.
 
+## O que já foi testado
+
+Testes feitos neste repositório, com Claude Code 2.1.335, OpenSpec 1.16 e EGM 0.1.1. As changes
+arquivadas em `openspec/changes/archive/` registram cada teste nas tarefas de verificação.
+
+- **Fluxo em changes pequenas:** quatro changes passaram por propose, apply e archive. Duas delas
+  (`workflow-neutral-openspec-commands` e `triage-non-interactive-stop`) também passaram por
+  `review-spec` e `review-tasks`, e os achados dos Goldfish mudaram o design e as tarefas das duas.
+  Uma (`offer-archive-workflow`) começou pela triagem.
+- **Forma de chamar os workflows do OpenSpec:** a triagem mostrou a forma certa para skill, comando,
+  as duas, nome desconhecido, workflow ausente e instalação só em `~/.claude/` (cópias temporárias
+  com cada caso).
+- **Início de um workflow:** numa sessão interativa, a triagem iniciou a skill `openspec-propose`
+  depois da escolha do caminho. A ferramenta Skill também inicia um workflow instalado só como
+  comando (`.claude/commands/opsx/`).
+- **Triagem em `claude -p`:** nos caminhos `direct`, `openspec` e `full`, a saída termina na linha
+  `Next step:`, sem pergunta, e o log grava `"chosen": null`.
+- **Projeto fora da pasta do plugin:** o agente de triagem tira as evidências do projeto, com
+  caminhos relativos, e não da pasta do plugin.
+
 ## O que ainda não foi testado
 
-- Disparo automático da skill `triage` (calibrar a `description` com uso real).
-- `review-tasks` em changes grandes (custo e qualidade dos achados).
-- Execução não interativa via SSH.
+- Uso em outros projetos e por outras pessoas, inclusive um projeto em `en-US`.
+- Disparo automático da skill `triage` (em todos os testes ela foi chamada pelo comando). Calibrar a
+  `description` com uso real.
+- `/egm-openspec:explore` e `/egm-openspec:init` pelo comando (o `init` deste repositório seguiu os
+  passos da skill à mão).
+- `review-tasks` em changes grandes (custo e qualidade dos achados). Nas changes pequenas, cada
+  revisor usou de 15 a 90 mil tokens.
+- O caminho não interativo de `explore` e de `resolve.md` (só a triagem foi testada em `claude -p`).
+- Execução via SSH (`tmux`/`screen`) e em versões do Claude Code anteriores à 2.1.335.
