@@ -52,8 +52,9 @@ steps 1–5). Talk to the user in the chat language.
 ## Close
 
 10. Update `hypothesis.md` with the user's answers. Repeat phase 2 only if the user asks.
-11. Offer the next step: create the OpenSpec change from the hypothesis with the project's propose
-    command (for example `/opsx:propose`). When you run it, give it `hypothesis.md` and
+11. Offer the next step: create the OpenSpec change from the hypothesis with the OpenSpec propose
+    workflow. Resolve its form, and start it if the user agrees, as described in
+    `${CLAUDE_PLUGIN_ROOT}/references/openspec-workflows.md`. When you run it, give it `hypothesis.md` and
     `brainstorm-summary.md` as input, and tell it to carry the rejected alternatives and the
     risks into `design.md`. The OpenSpec change is the only artifact that goes into the
     repository; the files under `artifactDir` stay disposable.

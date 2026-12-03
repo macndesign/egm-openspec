@@ -39,4 +39,6 @@ implementation-readiness). Add this to the Notes of the prompt:
 ## Resolve and close
 
 Follow `${CLAUDE_PLUGIN_ROOT}/references/resolve.md`. Then run `openspec validate <change>` and
-offer the next step: the project's apply command (for example `/opsx:apply <change>`).
+offer the next step: the OpenSpec apply workflow for `<change>`, in the form resolved with
+`${CLAUDE_PLUGIN_ROOT}/references/openspec-workflows.md`. Keep the `<change>` argument on the form
+you show.

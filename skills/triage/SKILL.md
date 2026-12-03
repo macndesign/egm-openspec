@@ -30,14 +30,19 @@ and costs time and tokens the user did not approve.
    Do not add your own opinion of the request.
 4. Check the verdict. If the evidence for a criterion does not hold (wrong file, wrong reading),
    correct it and say what you corrected.
-5. Show the result to the user in the chat language, in this shape:
+5. Resolve the form of each OpenSpec workflow (propose, apply) in the next step of the path, as
+   described in `${CLAUDE_PLUGIN_ROOT}/references/openspec-workflows.md`. Then show the result to
+   the user in the chat language, in this shape:
 
    ```
    Triage: <path> (confidence <low|medium|high>)
    - <criterion>: <evidence>
    - ...
-   Next step: <command or action>
+   Next step: <command or action, with each OpenSpec workflow in its resolved form>
    ```
+
+   If a workflow has no installed form, put the message from the reference's "No form found"
+   section in the next step instead of a command.
 
 6. Ask which path to take. The recommended path comes first. In a non-interactive run, stop after
    the recommendation and do nothing else.
@@ -46,5 +51,7 @@ and costs time and tokens the user did not approve.
    "criteria": ["<id>", ...], "confidence": "<level>", "chosen": "<path the user chose or null>"}`.
    Write `chosen` after the user answers. Do not log secrets or personal data from the request.
 8. Continue with the path the user chose. For `direct`, do the work. For the other paths, start
-   the first command of the path from `triage-criteria.md`, or tell the user to type it if you
-   cannot invoke it.
+   the first step of the path from `triage-criteria.md`. If that step is an OpenSpec workflow,
+   follow the "Start a workflow" section of
+   `${CLAUDE_PLUGIN_ROOT}/references/openspec-workflows.md`: with no installed form, show the
+   install message and stop.
