@@ -44,12 +44,20 @@ and costs time and tokens the user did not approve.
    If a workflow has no installed form, put the message from the reference's "No form found"
    section in the next step instead of a command.
 
-6. Ask which path to take. The recommended path comes first. In a non-interactive run, stop after
-   the recommendation and do nothing else.
+   Keep the labels `Triage:` and `Next step:` in English, as fixed prefixes; write the text after
+   them in the chat language.
+
+6. If the run is non-interactive (read the "Non-interactive runs" section of
+   `${CLAUDE_PLUGIN_ROOT}/references/project-config.md`), do not ask and do not list options: write
+   the log line of step 7 with `"chosen": null` first, then end your output with the `Next step:`
+   line of step 5, and skip step 8. Do not report log-write failures in the output. Otherwise, ask
+   which path to take. The recommended path comes first.
 7. If `triage.log` is true, append one JSON line to `<artifactDir>/triage-log.jsonl`:
    `{"date": "<YYYY-MM-DD>", "request": "<request, max 200 chars>", "recommended": "<path>",
    "criteria": ["<id>", ...], "confidence": "<level>", "chosen": "<path the user chose or null>"}`.
-   Write `chosen` after the user answers. Do not log secrets or personal data from the request.
+   Write `chosen` after the user answers; in a non-interactive run, step 6 writes it as null. Do not
+   log secrets or personal data from the request. Append with the Write tool (read the file first
+   if it exists and write it back with the new line); do not use shell redirection.
 8. Continue with the path the user chose. For `direct`, do the work. For the other paths, start
    the first step of the path from `triage-criteria.md`. If that step is an OpenSpec workflow,
    follow the "Start a workflow" section of

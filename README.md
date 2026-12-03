@@ -78,7 +78,8 @@ No primeiro uso em cada projeto: `/egm-openspec:init`.
 
 - Rode dentro de `tmux` ou `screen`: as revisões demoram e a sessão não pode cair junto com a
   conexão.
-- Em modo não interativo (`claude -p`), as skills só recomendam e geram arquivos de resolução;
+- Em execução não interativa (`claude -p`, ou qualquer sessão sem `AskUserQuestion`; ver
+  `references/project-config.md`), as skills só recomendam e geram arquivos de resolução;
   não aplicam correções. Os Goldfish precisam de regras de leitura para os arquivos do EGM, por
   exemplo:
   ```text

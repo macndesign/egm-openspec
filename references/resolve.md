@@ -27,7 +27,9 @@ summary in chat in the chat language:
 For each FIX, show the proposed edit (old text -> new text) in the resolution file, not in chat.
 
 Ask the user which items to apply. Accept answers such as "all FIX", "1, 3, 5", "none". Silence is
-not a yes. In a non-interactive run, apply nothing and stop after writing the resolution file.
+not a yes. If the run is non-interactive (read the "Non-interactive runs" section of
+`${CLAUDE_PLUGIN_ROOT}/references/project-config.md`), apply nothing and stop after writing the
+resolution file.
 
 ## 3. Apply
 

@@ -33,7 +33,9 @@ steps 1–5). Talk to the user in the chat language.
    one page at most, with these sections: Problem, Expected result, Scope, Out of scope,
    Constraints, Decisions, Rejected alternatives, Open questions. `<slug>` is a short kebab-case name.
 5. Show the path and ask one question: review the hypothesis with Goldfish now, or keep exploring.
-   Do not spawn any reviewer before the user says yes. In a non-interactive run, stop here.
+   Do not spawn any reviewer before the user says yes. If the run is non-interactive (read the
+   "Non-interactive runs" section of `${CLAUDE_PLUGIN_ROOT}/references/project-config.md`), stop
+   here.
 
 ## Phase 2 — Goldfish (no context)
 

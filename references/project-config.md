@@ -1,6 +1,8 @@
 # Loading the project configuration
 
 Every skill in this plugin starts by loading the project configuration. Follow these steps exactly.
+The section "Non-interactive runs" at the end applies to every skill, whatever range of steps it
+loads.
 
 ## 1. Find the config file
 
@@ -61,3 +63,16 @@ outside `/egm-openspec:init`.
 - EGM: the Goldfish subagent types are `egm:<name>`, for example `egm:egm-zoom-out`. If spawning one
   fails because the type does not exist, stop and tell the user to install the EGM plugin
   (`claude plugin marketplace add google/elephant-goldfish-model` and `claude plugin install egm@egm`).
+
+## Non-interactive runs (session, not configuration)
+
+This section is about the current session, not about `.egm-openspec.yaml`.
+
+- The run is **non-interactive** when the `AskUserQuestion` tool is not available: it is neither in
+  your list of tools nor in the list of deferred tools (the ones tool search loads) that the session
+  shows. Look at both lists; you do not need to call tool search.
+- In a non-interactive run, nobody can answer a question. Do not ask; follow the non-interactive
+  rule of the skill or reference you are running.
+- Checked on Claude Code 2.1.335, where `claude -p` has no `AskUserQuestion`. After a Claude Code
+  upgrade, check again with:
+  `claude -p -- "Answer only yes or no: is a tool named AskUserQuestion in your list of available tools right now?"`
