@@ -15,12 +15,12 @@ Goldfish do [EGM](https://github.com/google/elephant-goldfish-model):
 
 ```
 pedido ──► triage ──┬─ direct ───────────► faz direto
-                    ├─ openspec ─────────► propose → apply
-                    ├─ openspec-review ──► propose → review-spec → review-tasks → apply
-                    └─ full ─────────────► explore → propose → review-spec → review-tasks → apply
+                    ├─ openspec ─────────► propose → apply → archive
+                    ├─ openspec-review ──► propose → review-spec → review-tasks → apply → archive
+                    └─ full ─────────────► explore → propose → review-spec → review-tasks → apply → archive
 ```
 
-`propose` e `apply` são workflows do OpenSpec. O OpenSpec os instala como skills, como comandos ou
+`propose`, `apply` e `archive` são workflows do OpenSpec. O OpenSpec os instala como skills, como comandos ou
 como os dois, conforme a config `delivery`. O plugin descobre a forma instalada no projeto e mostra
 a que existe; os nomes e a regra estão em
 [`references/openspec-workflows.md`](references/openspec-workflows.md).

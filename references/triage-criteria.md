@@ -33,7 +33,7 @@ A false "direct" costs more than one extra review.
 
 An OpenSpec change for this work may already exist (`openspec list --json`). If it does, recommend
 the next step for that change instead of a new path (for example "run review-spec on
-`<change>`"). If that next step is an OpenSpec workflow (propose or apply), resolve its form as
+`<change>`"). If that next step is an OpenSpec workflow (propose, apply or archive), resolve its form as
 below.
 
 ## Next step for each path
@@ -41,9 +41,9 @@ below.
 | Path | Next step |
 |---|---|
 | `direct` | Do the work in the normal way |
-| `openspec` | propose, then apply |
-| `openspec-review` | propose -> `/egm-openspec:review-spec` -> `/egm-openspec:review-tasks` -> apply |
-| `full` | `/egm-openspec:explore` -> propose -> `/egm-openspec:review-spec` -> `/egm-openspec:review-tasks` -> apply |
+| `openspec` | propose, then apply, then archive |
+| `openspec-review` | propose -> `/egm-openspec:review-spec` -> `/egm-openspec:review-tasks` -> apply -> archive |
+| `full` | `/egm-openspec:explore` -> propose -> `/egm-openspec:review-spec` -> `/egm-openspec:review-tasks` -> apply -> archive |
 
-`propose` and `apply` are OpenSpec workflows, not command names. Before you show or start one,
+`propose`, `apply` and `archive` are OpenSpec workflows, not command names. Before you show or start one,
 resolve its form with `${CLAUDE_PLUGIN_ROOT}/references/openspec-workflows.md`.

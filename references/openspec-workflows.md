@@ -1,6 +1,6 @@
 # OpenSpec workflows: how to call them
 
-The plugin offers two OpenSpec workflows: **propose** and **apply**. OpenSpec installs each one as a
+The plugin offers three OpenSpec workflows: **propose**, **apply** and **archive**. OpenSpec installs each one as a
 skill, as a slash command, or as both, depending on its global `delivery` setting (`skills`,
 `commands` or `both`). Never write a fixed command name for a workflow anywhere else in the
 plugin: resolve it with this file.
@@ -14,8 +14,9 @@ Names checked against OpenSpec 1.16 (`dist/core/profile-sync-drift.js`, `WORKFLO
 |---|---|---|
 | propose | `.claude/skills/openspec-propose/SKILL.md` -> `/openspec-propose` | `.claude/commands/opsx/propose.md` -> `/opsx:propose` |
 | apply | `.claude/skills/openspec-apply-change/SKILL.md` -> `/openspec-apply-change` | `.claude/commands/opsx/apply.md` -> `/opsx:apply` |
+| archive | `.claude/skills/openspec-archive-change/SKILL.md` -> `/openspec-archive-change` | `.claude/commands/opsx/archive.md` -> `/opsx:archive` |
 
-If the workflow takes an argument (for example the change name for apply), add it after the form
+If the workflow takes an argument (for example the change name for apply and archive), add it after the form
 you show: `/openspec-apply-change <change>`, `/opsx:apply <change>`.
 
 ## Resolve the form to show
@@ -50,7 +51,7 @@ When a skill of this plugin starts the workflow instead of only showing it:
    - `.claude/skills/openspec-<id>*/SKILL.md`
    - `.claude/commands/opsx/<id>*.md`
 
-   Files of other workflows (explore, archive...) do not count.
+   Files of other workflows (explore, sync...) do not count.
 2. If you find any: say that the project has OpenSpec files for this workflow with names this
    reference does not know (it was checked against OpenSpec 1.16), and list the names you found.
    Do not tell the user to reinstall: the reference is probably out of date.

@@ -30,7 +30,7 @@ and costs time and tokens the user did not approve.
    Do not add your own opinion of the request.
 4. Check the verdict. If the evidence for a criterion does not hold (wrong file, wrong reading),
    correct it and say what you corrected.
-5. Resolve the form of each OpenSpec workflow (propose, apply) in the next step of the path, as
+5. Resolve the form of each OpenSpec workflow (propose, apply, archive) in the next step of the path, as
    described in `${CLAUDE_PLUGIN_ROOT}/references/openspec-workflows.md`. Then show the result to
    the user in the chat language, in this shape:
 
