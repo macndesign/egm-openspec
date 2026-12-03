@@ -24,6 +24,7 @@ and costs time and tokens the user did not approve.
    setting up OpenSpec.
 3. Spawn the `egm-openspec:triage` subagent with the `Agent` tool. Send it:
    - the user's request, word for word;
+   - the project root: the `root.path` of `openspec list --json` from step 2;
    - the absolute path of `${CLAUDE_PLUGIN_ROOT}/references/triage-criteria.md`;
    - the project's `triage.extraCriteria` list, word for word;
    - the list of existing OpenSpec changes (names only).
