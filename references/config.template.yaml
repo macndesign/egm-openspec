@@ -27,6 +27,8 @@ contextFiles:
   - CLAUDE.md
 
 # EGM reviewers per phase. Remove the ones that do not fit the project.
+# Optional, off by default: egm-style and egm-structural in reviewSpec, egm-structural in brainstorm
+# (there it reviews tech debt). They work in any language; see references/goldfish-dispatch.md.
 lenses:
   brainstorm: [egm-zoom-out, egm-design, egm-codebase-details, egm-inventive-catalyst]
   reviewSpec: [egm-zoom-out, egm-inventive-catalyst, egm-comprehension, egm-design]

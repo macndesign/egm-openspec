@@ -34,11 +34,16 @@ Dispatch reviewers as described in `${CLAUDE_PLUGIN_ROOT}/references/goldfish-di
 | A. Zoom out | `egm-zoom-out`, `egm-inventive-catalyst` | change + project | zoom-out (catalyst: none) |
 | B. Comprehension | `egm-comprehension` | **none** — it reads the target alone on purpose | none |
 | C. Design critic | `egm-design` | change + project | feature-spec |
+| D. Writing | `egm-style`, `egm-structural` | change + project | style: writing rules; structural: none |
 
-- **quick** (default): run A, B and C in one parallel message, then resolve once. Cheaper, but a
+Round D runs only if at least one of its reviewers is in `lenses.reviewSpec` (they are off by
+default). See `goldfish-dispatch.md` for why each one gets that standard.
+
+- **quick** (default): run A, B, C and D in one parallel message, then resolve once. Cheaper, but a
   reviewer may flag something that another round's fix would have removed.
 - **full**: run A -> resolve -> B -> resolve -> C -> resolve -> a second zoom-out round (A with
-  `egm-zoom-out` only) -> resolve. Use it for changes with high risk.
+  `egm-zoom-out` only) -> resolve -> D -> resolve. D comes last because wording changes after every
+  other round. Use it for changes with high risk.
 
 Round B tests whether `design.md` explains itself. Findings such as "term X is not defined" are
 the point: answer them with the glossary or with a sentence in the file, not by passing context.

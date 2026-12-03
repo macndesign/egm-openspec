@@ -88,9 +88,13 @@ No primeiro uso em cada projeto: `/egm-openspec:init`.
 - **Usa os agentes do EGM, não as skills.** As skills do EGM não podem ser chamadas por outra skill
   (`disable-model-invocation`), e ler o `SKILL.md` delas do cache prende o plugin a uma versão.
   Os agentes (`egm:egm-zoom-out` etc.) com o parâmetro `Mode` são a interface mais estável.
-- **Não usa `egm-style` nem `egm-structural`.** Eles avaliam o texto em inglês e o modelo de
-  documento do EGM, que conflitam com o idioma do projeto e com o formato do OpenSpec. Dá para
-  ligá-los em `lenses` no config.
+- **`egm-style` e `egm-structural` vêm desligados.** Eles funcionam em qualquer idioma; o problema
+  é o padrão de documento. Ligue-os em `lenses` no config e eles entram na rodada D do
+  `review-spec` (o `egm-structural` também pode entrar no `brainstorm`, onde avalia dívida técnica):
+  - o `egm-style` recebe as regras de escrita do projeto como padrão, para revisar contra elas e não
+    contra os exemplos em inglês que ele traz;
+  - o `egm-structural` roda sem padrão, porque os modelos do EGM não batem com o formato do
+    OpenSpec. Sem padrão, ele só confere a hierarquia de títulos e o Markdown.
 - **`review-spec` tem modo `quick` (padrão) e `full`.** O EGM manda rodar as etapas em sequência,
   com correção entre elas. O `quick` roda tudo em paralelo e corrige uma vez só: é mais barato,
   com o risco de achados redundantes.
