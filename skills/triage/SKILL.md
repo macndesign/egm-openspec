@@ -59,8 +59,13 @@ and costs time and tokens the user did not approve.
    Write `chosen` after the user answers; in a non-interactive run, step 6 writes it as null. Do not
    log secrets or personal data from the request. Append with the Write tool (read the file first
    if it exists and write it back with the new line); do not use shell redirection.
-8. Continue with the path the user chose. For `direct`, do the work. For the other paths, start
-   the first step of the path from `triage-criteria.md`. If that step is an OpenSpec workflow,
-   follow the "Start a workflow" section of
-   `${CLAUDE_PLUGIN_ROOT}/references/openspec-workflows.md`: with no installed form, show the
-   install message and stop.
+8. Continue with the path the user chose. For `direct`, do the work. For the other paths, take
+   the first step of the path from `triage-criteria.md`:
+   - **An OpenSpec workflow** (propose): follow the "Start a workflow" section of
+     `${CLAUDE_PLUGIN_ROOT}/references/openspec-workflows.md`; with no installed form, show the
+     install message and stop.
+   - **A skill of this plugin** (`/egm-openspec:explore`): these skills set
+     `disable-model-invocation: true`, so only the user can start them. Do not call them with the
+     `Skill` tool, and do not follow their `SKILL.md` by other means. Show the command for the user
+     to type, with the request as its argument (the user's words, shortened to one line if long),
+     in a code block, and stop.
