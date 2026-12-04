@@ -89,6 +89,22 @@ copilot plugin install egm-openspec@egm-openspec
 copilot --plugin-dir ~/egm-openspec
 ```
 
+Para valer só num projeto (e compartilhar com o time), coloque isto no
+`.github/copilot/settings.json` do projeto. Quem abrir a pasta e confiar nela recebe o plugin
+instalado e ativado só naquele repositório:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "egm-openspec": { "source": { "source": "github", "repo": "macndesign/egm-openspec" } }
+  },
+  "enabledPlugins": { "egm-openspec@egm-openspec": true }
+}
+```
+
+Instalado globalmente, o plugin vale em todos os projetos; para desligá-lo num deles, use
+`"egm-openspec@egm-openspec": false` nesse mesmo arquivo.
+
 As skills ficam como `/egm-openspec:triage`, `/egm-openspec:review-spec` etc. O agente de triagem
 aparece como `egm-openspec:triage`. Diferenças em relação ao Claude Code:
 
