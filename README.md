@@ -35,11 +35,15 @@ a que existe; os nomes e a regra estão em
 
 ## Pré-requisitos (em cada máquina)
 
-- Claude Code **2.1.271 ou mais novo** (o EGM depende do `omitClaudeMd`).
+- Claude Code 2.1.271 ou mais novo (o EGM depende do `omitClaudeMd`), **ou** GitHub Copilot CLI
+  1.0.120 ou mais novo (veja [Copilot CLI](#copilot-cli)).
 - Plugin EGM instalado:
   ```bash
+  # Claude Code
   claude plugin marketplace add google/elephant-goldfish-model
   claude plugin install egm@egm
+  # Copilot CLI (adaptador experimental do EGM)
+  copilot plugin install google/elephant-goldfish-model
   ```
 - OpenSpec CLI instalado e o projeto já com `openspec/` (`openspec init`, feito por você).
 
@@ -73,6 +77,29 @@ claude --plugin-dir ~/egm-openspec
 ```
 
 No primeiro uso em cada projeto: `/egm-openspec:init`.
+
+### Copilot CLI
+
+O Copilot CLI lê o mesmo manifesto (`.claude-plugin/plugin.json`), então o plugin é o mesmo:
+
+```bash
+copilot plugin marketplace add ~/egm-openspec
+copilot plugin install egm-openspec@egm-openspec
+# ou, só numa sessão:
+copilot --plugin-dir ~/egm-openspec
+```
+
+As skills ficam como `/egm-openspec:triage`, `/egm-openspec:review-spec` etc. O agente de triagem
+aparece como `egm-openspec:triage`. Diferenças em relação ao Claude Code:
+
+- O Copilot não substitui `${CLAUDE_PLUGIN_ROOT}` nas skills; elas usam a pasta do plugin
+  (a que contém `skills/`).
+- Os Goldfish são os agentes `egm:egm-*` do adaptador do EGM para o Copilot (experimental). Eles
+  exigem o caminho absoluto da pasta do EGM no prompt; a skill resolve esse caminho com
+  `copilot plugin list`.
+- O Copilot não lê `~/.claude/skills`; as skills do OpenSpec são procuradas em `.github/skills/` e
+  `.agents/skills/` do projeto, e em `~/.copilot/`.
+- Execução não interativa (`copilot -p --no-ask-user`) conta como sem `ask_user`.
 
 ### Via SSH
 
@@ -129,9 +156,17 @@ arquivadas em `openspec/changes/archive/` registram cada teste nas tarefas de ve
   `Next step:`, sem pergunta, e o log grava `"chosen": null`.
 - **Projeto fora da pasta do plugin:** o agente de triagem tira as evidências do projeto, com
   caminhos relativos, e não da pasta do plugin.
+- **Copilot CLI 1.0.120** (`--plugin-dir`, EGM 0.2.0 instalado com `copilot plugin install`): a
+  triagem, o `review-spec quick`, o `review-tasks` e o `explore` (não interativo, sem Goldfish)
+  rodaram até o fim. Os Goldfish (`egm:egm-*`) foram
+  disparados em paralelo, a raiz do EGM foi resolvida em `~/.copilot/installed-plugins/` e os
+  arquivos de resolução foram gravados. Em `copilot -p` o slash command de uma skill com
+  `disable-model-invocation: true` não é expandido (o texto vai como prompt comum); para testar,
+  mande o modelo ler o `SKILL.md`.
 
 ## O que ainda não foi testado
 
+- No Copilot CLI: `init`, o modo `full`, o `explore` interativo (só o caminho não interativo foi testado) e o uso interativo dos comandos.
 - Uso em outros projetos e por outras pessoas, inclusive um projeto em `en-US`.
 - Disparo automático da skill `triage` (em todos os testes ela foi chamada pelo comando). Calibrar a
   `description` com uso real.

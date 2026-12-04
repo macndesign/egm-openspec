@@ -11,6 +11,10 @@ description: >-
 
 # Triage
 
+**Plugin root.** `${CLAUDE_PLUGIN_ROOT}` below is the folder of this plugin (the one that contains
+`skills/`, `agents/` and `references/`). If your host does not replace the variable (Copilot CLI),
+use the folder two levels above this `SKILL.md`. Always pass absolute paths.
+
 You recommend a path. You never start the flow on your own: a full flow spawns several reviewers
 and costs time and tokens the user did not approve.
 
@@ -22,7 +26,7 @@ and costs time and tokens the user did not approve.
 2. Run `openspec list --json` to learn whether OpenSpec is set up and which changes exist. If it is
    not set up, the paths `openspec*` and `full` are not available: say so and recommend `direct` or
    setting up OpenSpec.
-3. Spawn the `egm-openspec:triage` subagent with the `Agent` tool. Send it:
+3. Spawn the `egm-openspec:triage` subagent with the host's subagent tool (`Agent` in Claude Code; `task` in Copilot CLI, which also needs `name`, `description` and `agent_type`). Send it:
    - the user's request, word for word;
    - the project root: the `root.path` of `openspec list --json` from step 2;
    - the absolute path of `${CLAUDE_PLUGIN_ROOT}/references/triage-criteria.md`;

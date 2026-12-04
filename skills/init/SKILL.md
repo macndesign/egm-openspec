@@ -6,6 +6,10 @@ disable-model-invocation: true
 
 # Init
 
+**Plugin root.** `${CLAUDE_PLUGIN_ROOT}` below is the folder of this plugin (the one that contains
+`skills/`, `agents/` and `references/`). If your host does not replace the variable (Copilot CLI),
+use the folder two levels above this `SKILL.md`. Always pass absolute paths.
+
 Set up this project for the egm-openspec flow. Ask before every write. Never run `openspec init`.
 
 ## Steps

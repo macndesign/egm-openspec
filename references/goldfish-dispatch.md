@@ -6,8 +6,11 @@ to one EGM version.
 
 ## Rules
 
-1. Spawn one subagent per reviewer with the `Agent` tool. The subagent type is `egm:<reviewer>`,
-   for example `egm:egm-zoom-out`.
+1. Spawn one subagent per reviewer with the host's subagent tool (`Agent` in Claude Code, `task` in
+   Copilot CLI). The subagent type is `egm:<reviewer>`, for example `egm:egm-zoom-out`. On
+   Copilot CLI the EGM adapter agents need the absolute EGM package root in the prompt (see
+   "Resolving the EGM plugin root"); add the line `EGM package root: <absolute path>` to the
+   template.
 2. Spawn all reviewers of one round in a single message, so they run in parallel.
 3. Never fork the conversation into a reviewer and never resume a previous reviewer. Each review
    starts fresh.
@@ -49,9 +52,14 @@ absolute path, resolved as described below. Pass the other paths as absolute pat
 `${CLAUDE_PLUGIN_ROOT}` is the root of this plugin, not of EGM. Resolve the EGM root once per run,
 before the first round:
 
-1. Run `claude plugin list --json` and take the `installPath` of the enabled entry whose `id` starts
-   with `egm@`. If more than one is enabled, take the one with `scope` `local`, then `project`, then
-   `user`.
+1. Claude Code: run `claude plugin list --json` and take the `installPath` of the enabled entry
+   whose `id` starts with `egm@`. If more than one is enabled, take the one with `scope` `local`,
+   then `project`, then `user`.
+   Copilot CLI: `copilot plugin list` shows no path. Look in `$HOME/.copilot/installed-plugins/`
+   for the folder of the `egm` plugin (a direct install lands in `_direct/google--elephant-goldfish-model-*`),
+   or use the `--plugin-dir` path it was loaded from. Take the folder that contains
+   `agents/zoom_out.md` and `resources/document_standards/`. A reviewer on Copilot
+   CLI cannot continue without this root, so if you cannot resolve it, stop and tell the user.
 2. Join each standard to it (`<installPath>/resources/document_standards/zoom-out-standard.md`) and
    check that the file exists.
 3. If the command fails, no enabled `egm@` entry exists, or the file is missing, pass the table
