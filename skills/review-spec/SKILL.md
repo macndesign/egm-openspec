@@ -8,8 +8,8 @@ argument-hint: "[change-name] [quick|full]"
 # Review spec
 
 **Plugin root.** `${CLAUDE_PLUGIN_ROOT}` below is the folder of this plugin (the one that contains
-`skills/`, `agents/` and `references/`). If your host does not replace the variable (Copilot CLI),
-use the folder two levels above this `SKILL.md`. Always pass absolute paths.
+`skills/`, `agents/` and `references/`). If your host does not replace the variable (Copilot CLI,
+Antigravity), use the folder two levels above this `SKILL.md`. Always pass absolute paths.
 
 Reviews whether the change describes the right thing. Implementation readiness is a separate
 step (`/egm-openspec:review-tasks`).

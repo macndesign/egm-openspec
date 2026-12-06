@@ -29,22 +29,23 @@ the project uses; the plugin must look in all of them, because a user on Copilot
 |---|---|---|---|
 | Claude Code | `.claude/skills/` | `.claude/commands/opsx/<id>.md` | `/opsx:<id>` |
 | GitHub Copilot | `.github/skills/` (also `.agents/skills/`) | `.github/prompts/opsx-<id>.prompt.md` | `/opsx-<id>` |
+| Antigravity | `.agents/skills/` (legacy `.agent/skills/`) | `.agents/workflows/opsx-<id>.md` | `/opsx-<id>` |
 
 The skill name is the same everywhere (`openspec-propose`, `openspec-apply-change`,
 `openspec-archive-change`), so `/openspec-<name>` stays valid. The Copilot command form is
 unchecked on Copilot CLI: show it as "prompt file `opsx-<id>`" if the user cannot run it. The user-level
-folders are `$HOME/.claude/` and `$HOME/.copilot/` (Copilot CLI does not read `$HOME/.claude/`).
+folders are `$HOME/.claude/`, `$HOME/.copilot/` (Copilot CLI does not read `$HOME/.claude/`), and
+`$HOME/.gemini/config/` (Antigravity).
 
 ## Resolve the form to show
 
 Do this for each workflow you are about to offer or start.
 
 1. Find the project root: the `root.path` of `openspec list --json`.
-2. With Glob, check the skill file and the command file of the tables in two places, in this
-   order: the project root, then the user folder (`$HOME/.claude/` and `$HOME/.copilot/`). Glob
-   needs absolute paths: expand `~` to the
-   value of `$HOME`. Reading the user folder can ask the user for permission; if the user says no,
-   use only the project result.
+2. Check the skill file and the command file of the tables (with Glob or file search) in two places,
+   in this order: the project root, then the user folder (`$HOME/.claude/`, `$HOME/.copilot/`, and
+   `$HOME/.gemini/config/`). Expand `~` to the value of `$HOME` for absolute paths. Reading the
+   user folder can ask the user for permission; if the user says no, use only the project result.
 3. A file in the project wins over the same file in the user folder.
 4. Show the result:
    - only the skill exists -> show the skill;
@@ -57,17 +58,22 @@ Do this for each workflow you are about to offer or start.
 
 When a skill of this plugin starts the workflow instead of only showing it:
 
-1. Use the skill if it exists; otherwise the command. Call either one with the host's skill tool
-   (`Skill` in Claude Code, `skill` in Copilot CLI).
-2. If the call fails, ask the user to type the form you resolved.
+1. Use the skill if it exists; otherwise the command.
+   - Claude Code and Copilot CLI: call either one with the host's skill tool (`Skill` in Claude
+     Code, `skill` in Copilot CLI).
+   - Antigravity (`agy`): there is no skill tool; read the resolved `SKILL.md` or workflow file with
+     `read_file` and follow its instructions.
+2. If the call or read fails, ask the user to type the form you resolved.
 3. If no form exists, show the "No form found" message and stop. Do not start anything.
 
 ## No form found
 
 1. Look for files whose name contains the workflow id, in the project root and in the user folders
-   (`$HOME/.claude/`, `$HOME/.copilot/`):
-   - `.claude/skills/openspec-<id>*/SKILL.md` and `.github/skills/openspec-<id>*/SKILL.md`
-   - `.claude/commands/opsx/<id>*.md` and `.github/prompts/opsx-<id>*.prompt.md`
+   (`$HOME/.claude/`, `$HOME/.copilot/`, `$HOME/.gemini/config/`):
+   - `.claude/skills/openspec-<id>*/SKILL.md`, `.github/skills/openspec-<id>*/SKILL.md`,
+     `.agents/skills/openspec-<id>*/SKILL.md`, and `.agent/skills/openspec-<id>*/SKILL.md`
+   - `.claude/commands/opsx/<id>*.md`, `.github/prompts/opsx-<id>*.prompt.md`, and
+     `.agents/workflows/opsx-<id>*.md`
 
    Files of other workflows (explore, sync...) do not count.
 2. If you find any: say that the project has OpenSpec files for this workflow with names this

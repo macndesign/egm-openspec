@@ -1,0 +1,11 @@
+{
+  "name": "egm-openspec",
+  "displayName": "EGM + OpenSpec",
+  "version": "0.1.3",
+  "description": "Triagem, exploração com Goldfish e revisão de changes do OpenSpec usando os revisores do EGM, no idioma configurado no projeto.",
+  "author": {
+    "name": "Mario Araujo Chaves Neto"
+  },
+  "license": "UNLICENSED",
+  "keywords": ["openspec", "egm", "spec-driven-development", "design-review", "triage"]
+}

@@ -7,8 +7,8 @@ disable-model-invocation: true
 # Explore with Goldfish
 
 **Plugin root.** `${CLAUDE_PLUGIN_ROOT}` below is the folder of this plugin (the one that contains
-`skills/`, `agents/` and `references/`). If your host does not replace the variable (Copilot CLI),
-use the folder two levels above this `SKILL.md`. Always pass absolute paths.
+`skills/`, `agents/` and `references/`). If your host does not replace the variable (Copilot CLI,
+Antigravity), use the folder two levels above this `SKILL.md`. Always pass absolute paths.
 
 Two phases, in this order. Do not mix them: phase 1 is open and curious; phase 2 is adversarial
 and runs without your context.
@@ -20,7 +20,8 @@ steps 1–5). Talk to the user in the chat language.
 
 1. Take the stance of OpenSpec explore mode: think with the user, read the code, do not implement.
    If the project has an OpenSpec explore skill or command (for example
-   `.claude/skills/openspec-explore/SKILL.md` or `.github/skills/openspec-explore/SKILL.md`), read it and follow its stance and guardrails.
+   `.claude/skills/openspec-explore/SKILL.md`, `.github/skills/openspec-explore/SKILL.md`, or
+   `.agents/skills/openspec-explore/SKILL.md`), read it and follow its stance and guardrails.
 2. Ask one focused question at a time. Check facts in the code before you ask the user. Build
    toward these items:
    - the problem and who has it;

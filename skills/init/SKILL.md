@@ -7,8 +7,8 @@ disable-model-invocation: true
 # Init
 
 **Plugin root.** `${CLAUDE_PLUGIN_ROOT}` below is the folder of this plugin (the one that contains
-`skills/`, `agents/` and `references/`). If your host does not replace the variable (Copilot CLI),
-use the folder two levels above this `SKILL.md`. Always pass absolute paths.
+`skills/`, `agents/` and `references/`). If your host does not replace the variable (Copilot CLI,
+Antigravity), use the folder two levels above this `SKILL.md`. Always pass absolute paths.
 
 Set up this project for the egm-openspec flow. Ask before every write. Never run `openspec init`.
 
@@ -17,9 +17,10 @@ Set up this project for the egm-openspec flow. Ask before every write. Never run
 1. **Check prerequisites.**
    - Run `openspec list --json`. If `root` is null, tell the user that OpenSpec is not set up here
      and stop. Setting it up is the user's decision (`openspec init`).
-   - Check that the EGM plugin is available: the subagent types `egm:egm-zoom-out` and the others
-     must be listed among the agents you can spawn. If they are not, tell the user how to install
-     EGM (see `${CLAUDE_PLUGIN_ROOT}/references/project-config.md`, step 5) and stop.
+   - Check that the EGM plugin is available: the subagent types `egm:egm-zoom-out` (Claude Code,
+     Copilot CLI) or `egm-zoom-out` (Antigravity) and the others must be listed among the agents
+     you can spawn. If they are not, tell the user how to install EGM (see
+     `${CLAUDE_PLUGIN_ROOT}/references/project-config.md`, step 5) and stop.
 2. **Existing config.** If `.egm-openspec.yaml` exists, show its content and ask whether to keep it
    or update fields. Do not overwrite it without a yes.
 3. **Language.** Read `openspec/config.yaml`. If its `context` or `rules` name a language, propose
@@ -28,7 +29,7 @@ Set up this project for the egm-openspec flow. Ask before every write. Never run
    language. If the project instructions show that the team talks in another language (for
    example instructions written in Portuguese, artifacts in English), propose that one as
    `chatLanguage`. Leave `chatLanguage` empty when it is the same as `language`.
-4. **Context files.** Look for `CLAUDE.md`, `AGENTS.md`, and project guides at the root. Propose the
+4. **Context files.** Look for `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, and project guides at the root. Propose the
    ones that describe architecture and conventions as `contextFiles`. Keep the list short (3 files
    or fewer): every Goldfish reads all of them.
 5. **Glossary.** If the glossary path does not exist, offer to create it from

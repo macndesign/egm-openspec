@@ -1,7 +1,8 @@
 # egm-openspec (protótipo)
 
-Plugin do Claude Code que junta o [OpenSpec](https://github.com/Fission-AI/OpenSpec) e os revisores
-Goldfish do [EGM](https://github.com/google/elephant-goldfish-model):
+Plugin para Claude Code, GitHub Copilot CLI e Antigravity (`agy`) que junta o
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) e os revisores Goldfish do
+[EGM](https://github.com/google/elephant-goldfish-model):
 
 - **O OpenSpec é a única fonte da verdade.** Só a change (`proposal`, `design`, `specs`, `tasks`)
   vai para o repositório.
@@ -35,8 +36,10 @@ a que existe; os nomes e a regra estão em
 
 ## Pré-requisitos (em cada máquina)
 
-- Claude Code 2.1.271 ou mais novo (o EGM depende do `omitClaudeMd`), **ou** GitHub Copilot CLI
-  1.0.120 ou mais novo (veja [Copilot CLI](#copilot-cli)).
+- Claude Code 2.1.271 ou mais novo (o EGM depende do `omitClaudeMd`), GitHub Copilot CLI
+  1.0.120 ou mais novo (veja [Copilot CLI](#copilot-cli)), **ou** Antigravity CLI (`agy`) /
+  Antigravity App / Antigravity for IDEs (veja [Antigravity (`agy`)](#antigravity-agy); o
+  Antigravity IDE standalone não expõe `invoke_subagent`).
 - Plugin EGM instalado:
   ```bash
   # Claude Code
@@ -44,6 +47,8 @@ a que existe; os nomes e a regra estão em
   claude plugin install egm@egm
   # Copilot CLI (adaptador experimental do EGM)
   copilot plugin install google/elephant-goldfish-model
+  # Antigravity (agy)
+  agy plugin install https://github.com/google/elephant-goldfish-model
   ```
 - OpenSpec CLI instalado e o projeto já com `openspec/` (`openspec init`, feito por você).
 
@@ -117,6 +122,36 @@ aparece como `egm-openspec:triage`. Diferenças em relação ao Claude Code:
   `.agents/skills/` do projeto, e em `~/.copilot/`.
 - Execução não interativa (`copilot -p --no-ask-user`) conta como sem `ask_user`.
 
+### Antigravity (`agy`)
+
+O Antigravity lê o `plugin.json` da raiz (enquanto `.claude-plugin/plugin.json` e
+`.claude-plugin/agents/triage.md` atendem Claude Code e Copilot CLI):
+
+```bash
+agy plugin install ~/egm-openspec
+# ou direto do repositório:
+agy plugin install https://github.com/macndesign/egm-openspec
+# e para validar alterações locais no plugin:
+agy plugin validate --strict ~/egm-openspec
+```
+
+No Antigravity App e no Antigravity for IDEs, use `/plugin` ou copie o pacote completo para
+`~/.gemini/config/plugins/egm-openspec/` (o Antigravity IDE standalone não expõe `invoke_subagent`,
+necessário para as revisões Goldfish).
+
+Diferenças em relação ao Claude Code:
+
+- O `agy` não substitui `${CLAUDE_PLUGIN_ROOT}` nas skills; elas usam a pasta dois níveis acima
+  do `SKILL.md`.
+- Os subagentes são chamados com `invoke_subagent` e sem prefixo de plugin: `triage` para a
+  triagem e `egm-zoom-out`, `egm-design` etc. para os Goldfish. A raiz do EGM é resolvida com
+  `agy plugin list --json` ou em `~/.gemini/config/plugins/egm`.
+- As skills e workflows do OpenSpec são procurados em `.agents/skills/` (legado `.agent/skills/`),
+  `.agents/workflows/opsx-*.md` e `~/.gemini/config/skills/`. Como o `agy` não tem ferramenta
+  `Skill`, iniciar um workflow do OpenSpec lê o `SKILL.md` ou arquivo de workflow correspondente.
+- A ferramenta de pergunta é `ask_question` (no `agy -p` 1.5.25 ela continua na lista de
+  ferramentas disponíveis).
+
 ### Via SSH
 
 - Rode dentro de `tmux` ou `screen`: as revisões demoram e a sessão não pode cair junto com a
@@ -180,8 +215,15 @@ arquivadas em `openspec/changes/archive/` registram cada teste nas tarefas de ve
   `disable-model-invocation: true` não é expandido (o texto vai como prompt comum); para testar,
   mande o modelo ler o `SKILL.md`.
 
+- **Antigravity (`agy` 1.5.25):** `agy plugin validate --strict` passou na raiz do plugin
+  (`skills 5 · agents 1`, sem erros nem avisos) e `agy plugin list --json` resolveu o EGM 0.2.0 em
+  `~/.gemini/config/plugins/egm`.
+
 ## O que ainda não foi testado
 
+- No Antigravity (`agy`): instalação via `agy plugin install` e execução ponta a ponta das skills
+  (`init`, `triage`, `explore`, `review-spec`, `review-tasks`), além de Antigravity App e
+  Antigravity for IDEs.
 - No Copilot CLI: `init`, o modo `full`, o `explore` interativo (só o caminho não interativo foi testado) e o uso interativo dos comandos.
 - Uso em outros projetos e por outras pessoas, inclusive um projeto em `en-US`.
 - Disparo automático da skill `triage` (em todos os testes ela foi chamada pelo comando). Calibrar a

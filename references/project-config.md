@@ -60,22 +60,29 @@ outside `/egm-openspec:init`.
 
 - OpenSpec: run `openspec list --json`. A non-null `root` means the project uses OpenSpec. A null
   root means it does not: stop and tell the user. Never run `openspec init` yourself.
-- EGM: the Goldfish subagent types are `egm:<name>`, for example `egm:egm-zoom-out`. If spawning one
-  fails because the type does not exist, stop and tell the user to install the EGM plugin.
-  Claude Code: `claude plugin marketplace add google/elephant-goldfish-model` and
-  `claude plugin install egm@egm`. Copilot CLI: `copilot plugin install google/elephant-goldfish-model`
-  (the EGM Copilot adapter is experimental; its checkout must stay on disk).
+- EGM: the Goldfish subagent types are `egm:<name>` in Claude Code and Copilot CLI (for example
+  `egm:egm-zoom-out`), and `<name>` without prefix in Antigravity (for example `egm-zoom-out`). If
+  spawning one fails because the type does not exist, stop and tell the user to install the EGM
+  plugin:
+  - Claude Code: `claude plugin marketplace add google/elephant-goldfish-model` and
+    `claude plugin install egm@egm`.
+  - Copilot CLI: `copilot plugin install google/elephant-goldfish-model` (the EGM Copilot adapter is
+    experimental; its checkout must stay on disk).
+  - Antigravity (`agy`): `agy plugin install https://github.com/google/elephant-goldfish-model` (or
+    `/plugin` in Antigravity App / IDE).
 
 ## Non-interactive runs (session, not configuration)
 
 This section is about the current session, not about `.egm-openspec.yaml`.
 
 - The run is **non-interactive** when the question tool is not available: `AskUserQuestion` in
-  Claude Code, `ask_user` in Copilot CLI. It is neither in your list of tools nor in the list of
-  deferred tools (the ones tool search loads) that the session shows. Look at both lists; you do
-  not need to call tool search. (Copilot CLI with `--no-ask-user` removes `ask_user`.)
+  Claude Code, `ask_user` in Copilot CLI, `ask_question` in Antigravity (`agy`). It is neither in
+  your list of tools nor in the list of deferred tools (the ones tool search loads) that the
+  session shows. Look at both lists; you do not need to call tool search. (Copilot CLI with
+  `--no-ask-user` removes `ask_user`.)
 - In a non-interactive run, nobody can answer a question. Do not ask; follow the non-interactive
   rule of the skill or reference you are running.
-- Checked on Claude Code 2.1.335, where `claude -p` has no `AskUserQuestion`. After a Claude Code
-  upgrade, check again with:
+- Checked on Claude Code 2.1.335, where `claude -p` has no `AskUserQuestion`. On Antigravity CLI
+  1.5.25, `agy -p` keeps `ask_question` in the tool list, so `ask_question` alone does not mark
+  `agy -p` as non-interactive. After a Claude Code upgrade, check again with:
   `claude -p -- "Answer only yes or no: is a tool named AskUserQuestion in your list of available tools right now?"`
