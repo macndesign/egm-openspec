@@ -6,7 +6,7 @@ The installer writes one `opencode.json` that combines:
 
 - the egm-openspec skills, the triage subagent, and five commands;
 - the EGM reviewers, their commands, and their skill paths, read from an EGM
-  opencode config (optional, but required for the Goldfish reviews).
+opencode config (optional, but required for the Goldfish reviews).
 
 opencode replaces the `skills` value across config sources instead of merging
 it, so a separate egm-openspec config would drop the EGM skills. That is why
