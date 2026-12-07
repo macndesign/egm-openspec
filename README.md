@@ -1,6 +1,6 @@
 # egm-openspec (protótipo)
 
-Plugin para Claude Code, GitHub Copilot CLI e Antigravity (`agy`) que junta o
+Plugin para Claude Code, GitHub Copilot CLI, Antigravity (`agy`) e opencode que junta o
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) e os revisores Goldfish do
 [EGM](https://github.com/google/elephant-goldfish-model):
 
@@ -37,9 +37,10 @@ a que existe; os nomes e a regra estão em
 ## Pré-requisitos (em cada máquina)
 
 - Claude Code 2.1.271 ou mais novo (o EGM depende do `omitClaudeMd`), GitHub Copilot CLI
-  1.0.120 ou mais novo (veja [Copilot CLI](#copilot-cli)), **ou** Antigravity CLI (`agy`) /
+  1.0.120 ou mais novo (veja [Copilot CLI](#copilot-cli)), Antigravity CLI (`agy`) /
   Antigravity App / Antigravity for IDEs (veja [Antigravity (`agy`)](#antigravity-agy); o
-  Antigravity IDE standalone não expõe `invoke_subagent`).
+  Antigravity IDE standalone não expõe `invoke_subagent`), **ou** opencode 1.19.6 (veja
+  [opencode](#opencode)).
 - Plugin EGM instalado:
   ```bash
   # Claude Code
@@ -49,6 +50,8 @@ a que existe; os nomes e a regra estão em
   copilot plugin install google/elephant-goldfish-model
   # Antigravity (agy)
   agy plugin install https://github.com/google/elephant-goldfish-model
+  # opencode (adaptador experimental do EGM; a partir de um clone)
+  python3 elephant-goldfish-model/adapters/opencode/install.py ~/egm-opencode
   ```
 - OpenSpec CLI instalado e o projeto já com `openspec/` (`openspec init`, feito por você).
 
@@ -152,6 +155,53 @@ Diferenças em relação ao Claude Code:
 - A ferramenta de pergunta é `ask_question` (no `agy -p` 1.5.25 ela continua na lista de
   ferramentas disponíveis).
 
+### opencode
+
+O opencode não tem registro de agente e comando fornecido por plugin. O adaptador em
+`adapters/opencode/` gera um `opencode.json` único (skills, agentes e comandos) que você carrega com
+`OPENCODE_CONFIG`. Instale antes o adaptador do EGM; o `--egm-config` aponta para o `opencode.json`
+que ele gera.
+
+```bash
+git clone https://github.com/google/elephant-goldfish-model
+python3 elephant-goldfish-model/adapters/opencode/install.py ~/egm-opencode
+python3 adapters/opencode/install.py ~/egm-openspec-oc \
+  --egm-config ~/egm-opencode/opencode.json
+```
+
+Rode de dentro do projeto:
+
+```bash
+cd <projeto>
+OPENCODE_CONFIG=~/egm-openspec-oc/opencode.json opencode --agent egm-openspec
+```
+
+Valide sem chamar modelo:
+
+```bash
+OPENCODE_CONFIG=~/egm-openspec-oc/opencode.json opencode debug config
+OPENCODE_CONFIG=~/egm-openspec-oc/opencode.json opencode debug skill
+OPENCODE_CONFIG=~/egm-openspec-oc/opencode.json opencode debug agent egm-openspec
+```
+
+Diferenças em relação ao Claude Code:
+
+- O opencode não substitui `${CLAUDE_PLUGIN_ROOT}`; os comandos passam `Plugin root: <caminho>`.
+- Os comandos usam hífen: `/egm-openspec-init`, `/egm-openspec-triage`, `/egm-openspec-explore`,
+  `/egm-openspec-review-spec`, `/egm-openspec-review-tasks`. O agente principal é `egm-openspec` e a
+  triagem é o subagente `egm-triage`.
+- Os Goldfish são os subagentes `egm-*` do adaptador do EGM (sem prefixo `egm:`), chamados com
+  `task` e `subagent_type`; a raiz do EGM vem do `--egm-config` e fica no prompt do `egm-openspec`.
+- O opencode lê skills de `.claude/skills/` e `.agents/skills/`, mas não lê `.claude/commands/opsx`;
+  os workflows do OpenSpec aparecem como skills (`openspec-propose` etc.).
+- A ferramenta de pergunta é `question`; `opencode run` pode não tê-la (execução não interativa).
+- O adaptador do EGM é experimental e foi escrito para o opencode 1.18.29; o config gerado foi
+  validado no 1.19.6 com `opencode debug` (sem chamadas de modelo).
+- O opencode substitui `skills` entre arquivos de config em vez de mesclar: não adicione outro
+  `skills` para o mesmo projeto; regenere o config combinado.
+
+Detalhes e limitações: [`references/opencode.md`](references/opencode.md).
+
 ### Via SSH
 
 - Rode dentro de `tmux` ou `screen`: as revisões demoram e a sessão não pode cair junto com a
@@ -219,12 +269,19 @@ arquivadas em `openspec/changes/archive/` registram cada teste nas tarefas de ve
   (`skills 5 · agents 1`, sem erros nem avisos) e `agy plugin list --json` resolveu o EGM 0.2.0 em
   `~/.gemini/config/plugins/egm`.
 
+- **opencode 1.19.6:** o `opencode.json` gerado pelo adaptador com `--egm-config` foi validado com
+  `opencode debug config`, `opencode debug skill` e `opencode debug agent`. As skills (`init`,
+  `triage`, `explore`, `review-spec`, `review-tasks`), o `egm-openspec`, o `egm-triage` e os agentes
+  do EGM (por exemplo, `egm-zoom-out`) foram descobertos, sem chamadas de modelo.
+
 ## O que ainda não foi testado
 
 - No Antigravity (`agy`): instalação via `agy plugin install` e execução ponta a ponta das skills
   (`init`, `triage`, `explore`, `review-spec`, `review-tasks`), além de Antigravity App e
   Antigravity for IDEs.
 - No Copilot CLI: `init`, o modo `full`, o `explore` interativo (só o caminho não interativo foi testado) e o uso interativo dos comandos.
+- No opencode: execução ponta a ponta de `triage`, `review-spec`, `review-tasks` e `explore`, e o
+  disparo real dos Goldfish via `task` (só a configuração foi validada).
 - Uso em outros projetos e por outras pessoas, inclusive um projeto em `en-US`.
 - Disparo automático da skill `triage` (em todos os testes ela foi chamada pelo comando). Calibrar a
   `description` com uso real.

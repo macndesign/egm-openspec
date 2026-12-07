@@ -13,7 +13,9 @@ description: >-
 
 **Plugin root.** `${CLAUDE_PLUGIN_ROOT}` below is the folder of this plugin (the one that contains
 `skills/`, `agents/` and `references/`). If your host does not replace the variable (Copilot CLI,
-Antigravity), use the folder two levels above this `SKILL.md`. Always pass absolute paths.
+Antigravity, opencode), use the folder two levels above this `SKILL.md`; on opencode the command
+also passes `Plugin root: <path>`, and `references/opencode.md` in that folder has the specifics.
+Always pass absolute paths.
 
 You recommend a path. You never start the flow on your own: a full flow spawns several reviewers
 and costs time and tokens the user did not approve.
@@ -27,8 +29,10 @@ and costs time and tokens the user did not approve.
    not set up, the paths `openspec*` and `full` are not available: say so and recommend `direct` or
    setting up OpenSpec.
 3. Spawn the triage subagent (`egm-openspec:triage` in Claude Code and Copilot CLI; `triage` in
-   Antigravity) with the host's subagent tool (`Agent` in Claude Code; `task` in Copilot CLI, which
-   also needs `name`, `description` and `agent_type`; `invoke_subagent` in Antigravity). Send it:
+   Antigravity; `egm-triage` in opencode) with the host's subagent tool (`Agent` in Claude Code;
+   `task` in Copilot CLI, which also needs `name`, `description` and `agent_type`; `invoke_subagent`
+   in Antigravity; `task` in opencode, with `subagent_type: egm-triage`, `description` and
+   `prompt`). Send it:
    - the user's request, word for word;
    - the project root: the `root.path` of `openspec list --json` from step 2;
    - the absolute path of `${CLAUDE_PLUGIN_ROOT}/references/triage-criteria.md`;
@@ -71,8 +75,9 @@ and costs time and tokens the user did not approve.
    - **An OpenSpec workflow** (propose): follow the "Start a workflow" section of
      `${CLAUDE_PLUGIN_ROOT}/references/openspec-workflows.md`; with no installed form, show the
      install message and stop.
-   - **A skill of this plugin** (`/egm-openspec:explore`): these skills set
-     `disable-model-invocation: true`, so only the user can start them. Do not call them with the
-     host's skill tool (`Skill` / `skill`), and do not follow their `SKILL.md` by other means. Show
-     the command for the user to type, with the request as its argument (the user's words, shortened
+   - **A skill of this plugin** (`/egm-openspec:explore`; opencode `/egm-openspec-explore`): these
+     skills set `disable-model-invocation: true`, so only the user can start them. Do not call them
+     with the host's skill tool (`Skill` / `skill`), and do not follow their `SKILL.md` by other
+     means. Show the command for the user to type, with the request as its argument (the user's
+     words, shortened
      to one line if long), in a code block, and stop.

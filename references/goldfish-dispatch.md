@@ -7,7 +7,7 @@ to one EGM version.
 ## Rules
 
 1. Spawn one subagent per reviewer with the host's subagent tool (`Agent` in Claude Code, `task` in
-   Copilot CLI, `invoke_subagent` in Antigravity).
+   Copilot CLI and opencode, `invoke_subagent` in Antigravity).
    - Claude Code and Copilot CLI: the subagent type is `egm:<reviewer>`, for example
      `egm:egm-zoom-out`. On Copilot CLI the EGM adapter agents need the absolute EGM package root
      in the prompt (see "Resolving the EGM plugin root"); add the line
@@ -15,6 +15,8 @@ to one EGM version.
    - Antigravity (`agy`): the subagent `TypeName` has no `egm:` prefix — pass `<reviewer>` directly,
      for example `egm-zoom-out`, with a distinct `Role` (2–5 words, e.g. `"Zoom Out Reviewer"`),
      `Model: "inherit"`, `Workspace: "inherit"`, and the template in `Prompt`.
+   - opencode: call `task` with `subagent_type: <reviewer>` (no prefix, e.g. `egm-zoom-out`),
+     `description`, and `prompt`. Omit `task_id`; a `task` call with `task_id` resumes a reviewer.
 2. Spawn all reviewers of one round in a single message (parallel tool calls), so they run in
    parallel.
 3. Never fork the conversation into a reviewer and never resume a previous reviewer. Each review
@@ -71,6 +73,13 @@ before the first round:
      restrictions on `~/.gemini/config/`, or in Antigravity App/IDE), check
      `$HOME/.gemini/config/plugins/egm`. Take the folder that contains
      `resources/document_standards/`.
+   - opencode: read the `EGM bundle root: <path>` line of the `egm-openspec` agent prompt, or
+     `egm_bundle` in the install's `installation.json`. Both are written when this plugin's
+     installer gets `--egm-config`. If the line says "not configured", the reviewers are not
+     registered: stop and tell the user (see `references/opencode.md`). The opencode reviewers deny
+     reads outside the project and the EGM bundle, so `egm-style` cannot read a writing-rules file
+     that lives in this plugin or elsewhere; copy the rules into the project (or the EGM bundle)
+     before using `egm-style`.
 2. Join each standard to it (`<installPath>/resources/document_standards/zoom-out-standard.md`) and
    check that the file exists.
 3. If the command fails, no enabled `egm@` entry exists, or the file is missing, pass the table

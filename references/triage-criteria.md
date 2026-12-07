@@ -47,3 +47,7 @@ below.
 
 `propose`, `apply` and `archive` are OpenSpec workflows, not command names. Before you show or start one,
 resolve its form with `${CLAUDE_PLUGIN_ROOT}/references/openspec-workflows.md`.
+
+On opencode, the plugin commands use hyphens (`/egm-openspec-explore`,
+`/egm-openspec-review-spec`, `/egm-openspec-review-tasks`), and the OpenSpec workflows are skills
+(`openspec-propose`, `openspec-apply-change`, `openspec-archive-change`).

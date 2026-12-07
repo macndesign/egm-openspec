@@ -8,7 +8,9 @@ disable-model-invocation: true
 
 **Plugin root.** `${CLAUDE_PLUGIN_ROOT}` below is the folder of this plugin (the one that contains
 `skills/`, `agents/` and `references/`). If your host does not replace the variable (Copilot CLI,
-Antigravity), use the folder two levels above this `SKILL.md`. Always pass absolute paths.
+Antigravity, opencode), use the folder two levels above this `SKILL.md`; on opencode the command
+also passes `Plugin root: <path>`, and `references/opencode.md` in that folder has the specifics.
+Always pass absolute paths.
 
 Set up this project for the egm-openspec flow. Ask before every write. Never run `openspec init`.
 
@@ -18,8 +20,8 @@ Set up this project for the egm-openspec flow. Ask before every write. Never run
    - Run `openspec list --json`. If `root` is null, tell the user that OpenSpec is not set up here
      and stop. Setting it up is the user's decision (`openspec init`).
    - Check that the EGM plugin is available: the subagent types `egm:egm-zoom-out` (Claude Code,
-     Copilot CLI) or `egm-zoom-out` (Antigravity) and the others must be listed among the agents
-     you can spawn. If they are not, tell the user how to install EGM (see
+     Copilot CLI) or `egm-zoom-out` (Antigravity, opencode) and the others must be listed among the
+     agents you can spawn. If they are not, tell the user how to install EGM (see
      `${CLAUDE_PLUGIN_ROOT}/references/project-config.md`, step 5) and stop.
 2. **Existing config.** If `.egm-openspec.yaml` exists, show its content and ask whether to keep it
    or update fields. Do not overwrite it without a yes.

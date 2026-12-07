@@ -8,7 +8,9 @@ disable-model-invocation: true
 
 **Plugin root.** `${CLAUDE_PLUGIN_ROOT}` below is the folder of this plugin (the one that contains
 `skills/`, `agents/` and `references/`). If your host does not replace the variable (Copilot CLI,
-Antigravity), use the folder two levels above this `SKILL.md`. Always pass absolute paths.
+Antigravity, opencode), use the folder two levels above this `SKILL.md`; on opencode the command
+also passes `Plugin root: <path>`, and `references/opencode.md` in that folder has the specifics.
+Always pass absolute paths.
 
 Two phases, in this order. Do not mix them: phase 1 is open and curious; phase 2 is adversarial
 and runs without your context.

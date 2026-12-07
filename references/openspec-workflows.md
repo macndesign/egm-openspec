@@ -30,12 +30,15 @@ the project uses; the plugin must look in all of them, because a user on Copilot
 | Claude Code | `.claude/skills/` | `.claude/commands/opsx/<id>.md` | `/opsx:<id>` |
 | GitHub Copilot | `.github/skills/` (also `.agents/skills/`) | `.github/prompts/opsx-<id>.prompt.md` | `/opsx-<id>` |
 | Antigravity | `.agents/skills/` (legacy `.agent/skills/`) | `.agents/workflows/opsx-<id>.md` | `/opsx-<id>` |
+| opencode | `.claude/skills/` or `.agents/skills/` | none (opencode does not read `.claude/commands/opsx`) | skill id: `openspec-<name>` |
 
 The skill name is the same everywhere (`openspec-propose`, `openspec-apply-change`,
 `openspec-archive-change`), so `/openspec-<name>` stays valid. The Copilot command form is
 unchecked on Copilot CLI: show it as "prompt file `opsx-<id>`" if the user cannot run it. The user-level
 folders are `$HOME/.claude/`, `$HOME/.copilot/` (Copilot CLI does not read `$HOME/.claude/`), and
-`$HOME/.gemini/config/` (Antigravity).
+`$HOME/.gemini/config/` (Antigravity). opencode reads skills from `.claude/skills/` and
+`.agents/skills/` in the project and in the home folder; show the skill form as `@openspec-<name>`
+(for example `@openspec-propose`).
 
 ## Resolve the form to show
 
@@ -63,6 +66,8 @@ When a skill of this plugin starts the workflow instead of only showing it:
      Code, `skill` in Copilot CLI).
    - Antigravity (`agy`): there is no skill tool; read the resolved `SKILL.md` or workflow file with
      `read_file` and follow its instructions.
+   - opencode: call the `skill` tool with the skill ID (`openspec-<name>`); if it is not available,
+     read the resolved `SKILL.md` and follow it.
 2. If the call or read fails, ask the user to type the form you resolved.
 3. If no form exists, show the "No form found" message and stop. Do not start anything.
 
