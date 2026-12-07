@@ -28,16 +28,33 @@ PLUGIN_ROOT = Path(__file__).resolve().parents[2]
 UNSAFE = set('*?[]{}!@`$\n\r')
 
 COMMANDS = (
-    ("egm-openspec-init", "init",
-     "Set up the egm-openspec plugin in this project (config, languages, glossary, ignore rule)."),
-    ("egm-openspec-triage", "triage",
-     "Decide how much process a request needs, then start the chosen path."),
-    ("egm-openspec-explore", "explore",
-     "Explore an idea and stress-test it with EGM Goldfish in BRAINSTORM mode."),
-    ("egm-openspec-review-spec", "review-spec",
-     "Review an OpenSpec change's design and specs with EGM Goldfish."),
-    ("egm-openspec-review-tasks", "review-tasks",
-     "Review an OpenSpec change's tasks with EGM Goldfish."),
+    (
+        "egm-openspec-init",
+        "init",
+        "Set up the egm-openspec plugin in this project "
+        "(config, languages, glossary, ignore rule).",
+    ),
+    (
+        "egm-openspec-triage",
+        "triage",
+        "Decide how much process a request needs, then start the chosen path.",
+    ),
+    (
+        "egm-openspec-explore",
+        "explore",
+        "Explore an idea and stress-test it with EGM Goldfish in "
+        "BRAINSTORM mode.",
+    ),
+    (
+        "egm-openspec-review-spec",
+        "review-spec",
+        "Review an OpenSpec change's design and specs with EGM Goldfish.",
+    ),
+    (
+        "egm-openspec-review-tasks",
+        "review-tasks",
+        "Review an OpenSpec change's tasks with EGM Goldfish.",
+    ),
 )
 
 
@@ -74,15 +91,18 @@ def load_egm(config_path: Path):
     bundle = config_path.resolve().parent / "bundle"
     if not (bundle / "resources/document_standards").is_dir():
         bundle = None
+        pattern = r"EGM bundle root:\s*(\S+)"
         for agent in agents.values():
-            if isinstance(agent, dict):
-                match = re.search(r"EGM bundle root:\s*(\S+)", agent.get("prompt", ""))
-                if match:
-                    token = match.group(1).strip("`\"'").rstrip(".,;:)")
-                    candidate = Path(token)
-                    if (candidate / "resources/document_standards").is_dir():
-                        bundle = candidate
-                    break
+            if not isinstance(agent, dict):
+                continue
+            match = re.search(pattern, agent.get("prompt", ""))
+            if not match:
+                continue
+            token = match.group(1).strip("`\"'").rstrip(".,;:)")
+            candidate = Path(token)
+            if (candidate / "resources/document_standards").is_dir():
+                bundle = candidate
+            break
 
     return config, agents, commands, skill_paths, bundle
 
@@ -92,9 +112,10 @@ def build(destination: Path, egm_config: Path | None) -> int:
     check_path(plugin_root)
 
     if egm_config is not None:
-        egm_cfg, agents, commands, egm_skill_paths, bundle = load_egm(egm_config)
+        loaded = load_egm(egm_config)
     else:
-        egm_cfg, agents, commands, egm_skill_paths, bundle = {}, {}, {}, [], None
+        loaded = ({}, {}, {}, [], None)
+    egm_cfg, agents, commands, egm_skill_paths, bundle = loaded
     reviewer_count = len(agents)
 
     skill_paths = [str(plugin_root / "skills")]
@@ -102,47 +123,60 @@ def build(destination: Path, egm_config: Path | None) -> int:
         if path not in skill_paths:
             skill_paths.append(path)
 
-    external = {"*": "ask", f"{plugin_root.as_posix()}/**": "allow"}
+    root_posix = plugin_root.as_posix()
+    external = {"*": "ask", f"{root_posix}/**": "allow"}
     if bundle is not None:
         check_path(bundle)
         external[f"{bundle.as_posix()}/**"] = "allow"
 
     if bundle is not None:
+        standards = f"{bundle.as_posix()}/resources/document_standards"
         bundle_line = f"EGM bundle root: {bundle}\n"
         standard_hint = (
             "When the EGM bundle root is set, pass "
-            f"Standard: {bundle.as_posix()}/resources/document_standards/<file>."
+            f"Standard: {standards}/<file>."
         )
     else:
         bundle_line = (
-            "EGM bundle root: not configured. Goldfish reviews are unavailable until the "
-            "EGM opencode adapter is installed; tell the user instead of simulating a reviewer.\n"
+            "EGM bundle root: not configured. Goldfish reviews are "
+            "unavailable until the EGM opencode adapter is installed; tell "
+            "the user instead of simulating a reviewer.\n"
         )
         standard_hint = (
-            "If the EGM bundle root is unknown, pass "
-            "Standard (relative to your own plugin root): resources/document_standards/<file>."
+            "If the EGM bundle root is unknown, pass Standard (relative to "
+            "your own plugin root): resources/document_standards/<file>."
         )
 
+    criteria = plugin_root / "references/triage-criteria.md"
     triage_prompt = (
         f"Plugin root: {plugin_root}\n"
-        f"Criteria file: {plugin_root / 'references/triage-criteria.md'}\n\n"
+        f"Criteria file: {criteria}\n\n"
         + read_body(plugin_root / "agents/triage.md")
     )
     agents["egm-triage"] = {
-        "description": "egm-openspec triage: read-only reviewer that returns a path recommendation as JSON.",
+        "description": (
+            "egm-openspec triage: read-only reviewer that returns a path "
+            "recommendation as JSON."
+        ),
         "mode": "subagent",
         "permission": {
             "*": "deny",
             "read": "allow",
             "glob": "allow",
             "grep": "allow",
-            "external_directory": {"*": "deny", f"{plugin_root.as_posix()}/**": "allow"},
+            "external_directory": {
+                "*": "deny",
+                f"{root_posix}/**": "allow",
+            },
         },
         "prompt": triage_prompt,
     }
 
     agents["egm-openspec"] = {
-        "description": "egm-openspec orchestrator: triage and OpenSpec reviews with EGM Goldfish.",
+        "description": (
+            "egm-openspec orchestrator: triage and OpenSpec reviews with "
+            "EGM Goldfish."
+        ),
         "mode": "primary",
         "permission": {
             "*": "ask",
@@ -176,29 +210,34 @@ def build(destination: Path, egm_config: Path | None) -> int:
             "You are the egm-openspec orchestrator for opencode.\n"
             f"Plugin root: {plugin_root}\n"
             f"{bundle_line}"
-            "Run the workflow that the command or skill names; each skill file is at "
-            "<plugin root>/skills/<id>/SKILL.md.\n"
-            "Dispatch Goldfish reviewers only with the task tool: set subagent_type to the canonical "
-            "reviewer name (egm-zoom-out, egm-design, egm-comprehension, egm-inventive-catalyst, "
-            "egm-implementation-readiness, egm-codebase-details, egm-style, egm-structural), pass "
-            "description and prompt, omit task_id, and never resume a reviewer. Spawn a round's "
-            "reviewers with parallel tool calls.\n"
-            "Reviewers are read-only; you write the artifacts. Pass absolute paths for the target, "
-            "the context files, and the standards. "
+            "Run the workflow that the command or skill names; each skill "
+            "file is at <plugin root>/skills/<id>/SKILL.md.\n"
+            "Dispatch Goldfish reviewers only with the task tool: set "
+            "subagent_type to the canonical reviewer name (egm-zoom-out, "
+            "egm-design, egm-comprehension, egm-inventive-catalyst, "
+            "egm-implementation-readiness, egm-codebase-details, egm-style, "
+            "egm-structural), pass description and prompt, omit task_id, "
+            "and never resume a reviewer. Spawn a round's reviewers with "
+            "parallel tool calls.\n"
+            "Reviewers are read-only; you write the artifacts. Pass "
+            "absolute paths for the target, the context files, and the "
+            "standards. "
             f"{standard_hint}\n"
-            "Follow .egm-openspec.yaml for language, artifactDir, contextFiles, and lenses. Keep "
-            "OpenSpec keywords in English.\n"
+            "Follow .egm-openspec.yaml for language, artifactDir, "
+            "contextFiles, and lenses. Keep OpenSpec keywords in "
+            "English.\n"
         ),
     }
 
     for command_name, skill_id, description in COMMANDS:
+        skill_file = plugin_root / "skills" / skill_id / "SKILL.md"
         commands[command_name] = {
             "description": description,
             "agent": "egm-openspec",
             "template": (
                 f"Plugin root: {plugin_root}\n"
                 f"{bundle_line}"
-                f"Read {plugin_root / 'skills' / skill_id / 'SKILL.md'} and follow it exactly.\n"
+                f"Read {skill_file} and follow it exactly.\n"
                 "User input: $ARGUMENTS\n"
             ),
         }
@@ -213,24 +252,22 @@ def build(destination: Path, egm_config: Path | None) -> int:
     if egm_cfg.get("autoupdate") is not None:
         config["autoupdate"] = egm_cfg["autoupdate"]
 
-    (destination / "opencode.json").write_text(
-        json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    payload = json.dumps(config, indent=2, ensure_ascii=False) + "\n"
+    (destination / "opencode.json").write_text(payload, encoding="utf-8")
 
-    metadata = json.loads((plugin_root / "plugin.json").read_text(encoding="utf-8"))
+    manifest = plugin_root / "plugin.json"
+    metadata = json.loads(manifest.read_text(encoding="utf-8"))
+    egm_path = str(egm_config) if egm_config is not None else None
+    installation = {
+        "name": metadata["name"],
+        "version": metadata["version"],
+        "status": "experimental",
+        "plugin_root": str(plugin_root),
+        "egm_config": egm_path,
+        "egm_bundle": str(bundle) if bundle is not None else None,
+    }
     (destination / "installation.json").write_text(
-        json.dumps(
-            {
-                "name": metadata["name"],
-                "version": metadata["version"],
-                "status": "experimental",
-                "plugin_root": str(plugin_root),
-                "egm_config": str(egm_config) if egm_config is not None else None,
-                "egm_bundle": str(bundle) if bundle is not None else None,
-            },
-            indent=2,
-        )
-        + "\n",
+        json.dumps(installation, indent=2) + "\n",
         encoding="utf-8",
     )
     return reviewer_count
@@ -238,11 +275,18 @@ def build(destination: Path, egm_config: Path | None) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("destination", type=Path, help="New, fixed installation directory")
+    parser.add_argument(
+        "destination",
+        type=Path,
+        help="New, fixed installation directory",
+    )
     parser.add_argument(
         "--egm-config",
         type=Path,
-        help="opencode.json generated by the EGM opencode adapter (enables Goldfish reviews)",
+        help=(
+            "opencode.json generated by the EGM opencode adapter "
+            "(enables Goldfish reviews)"
+        ),
     )
     args = parser.parse_args()
 
@@ -251,7 +295,10 @@ def main() -> int:
         print(f"Refusing to overwrite: {destination}", file=sys.stderr)
         return 2
     if destination.is_relative_to(PLUGIN_ROOT):
-        print("Install outside the egm-openspec repository.", file=sys.stderr)
+        print(
+            "Install outside the egm-openspec repository.",
+            file=sys.stderr,
+        )
         return 2
     if args.egm_config is not None and not args.egm_config.is_file():
         print(f"EGM config not found: {args.egm_config}", file=sys.stderr)
@@ -266,35 +313,38 @@ def main() -> int:
         shutil.rmtree(destination, ignore_errors=True)
         raise
 
-    print(destination / "opencode.json")
+    config_path = destination / "opencode.json"
+    print(config_path)
     if args.egm_config is None:
         print(
-            "Warning: no --egm-config given. The egm-openspec workflow works, but the "
-            "Goldfish reviewers are not registered.",
+            "Warning: no --egm-config given. The egm-openspec workflow "
+            "works, but the Goldfish reviewers are not registered.",
             file=sys.stderr,
         )
     elif reviewer_count == 0:
         print(
-            f"Warning: no EGM reviewers in {args.egm_config}. Check that this is the opencode.json "
-            "written by the EGM opencode adapter.",
+            f"Warning: no EGM reviewers in {args.egm_config}. Check that "
+            "this is the opencode.json written by the EGM opencode adapter.",
             file=sys.stderr,
         )
     print("\nRun from the project:", file=sys.stderr)
     print(
-        f"  OPENCODE_CONFIG={destination / 'opencode.json'} opencode --agent egm-openspec",
+        f"  OPENCODE_CONFIG={config_path} "
+        "opencode --agent egm-openspec",
         file=sys.stderr,
     )
     print("\nVerify without model calls:", file=sys.stderr)
     print(
-        f"  OPENCODE_CONFIG={destination / 'opencode.json'} opencode debug config",
+        f"  OPENCODE_CONFIG={config_path} opencode debug config",
         file=sys.stderr,
     )
     print(
-        f"  OPENCODE_CONFIG={destination / 'opencode.json'} opencode debug skill",
+        f"  OPENCODE_CONFIG={config_path} opencode debug skill",
         file=sys.stderr,
     )
     print(
-        f"  OPENCODE_CONFIG={destination / 'opencode.json'} opencode debug agent egm-openspec",
+        f"  OPENCODE_CONFIG={config_path} opencode debug agent "
+        "egm-openspec",
         file=sys.stderr,
     )
     return 0
